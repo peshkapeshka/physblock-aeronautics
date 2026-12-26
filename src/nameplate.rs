@@ -6,7 +6,7 @@ use mod_api::*;
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::contraptions::BlockRules;
 use physblock::api::materials::{self, Material};
-use physblock::api::{State, clicks, opposite};
+use physblock::api::{State, clicks, clipboard, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
@@ -53,6 +53,8 @@ struct World {
     plates: HashMap<Pos, Plate>,
     names: HashMap<u64, String>,
     writes: HashMap<Pos, Label>,
+    /// Надписи, вставленные из буфера обмена.
+    pastes: HashMap<Pos, Label>,
 }
 
 static TO_SERVER: OnceLock<ToServer<Rename>> = OnceLock::new();
@@ -115,6 +117,7 @@ pub fn register(r: &mut dyn Registrar) {
         let kind = r.block_entity_type(id).blocks(&[id.as_str()]).build();
         let _ = r.block_entity_part(&kind, Part);
         materials::set(id, Material::weight(0.25));
+        clipboard::settings(id, "Name", &["Name", "TextColor"]);
         BlockRules::new().brittle().attached_to(|s, side| s.facing().map(opposite) == Some(side)).register(id);
         clicks::takes(id, |s, item| dye(item).is_some() || matches!(item, "minecraft:glow_ink_sac" | "minecraft:ink_sac" | "minecraft:honeycomb") || item == s.id());
     }
@@ -196,6 +199,13 @@ fn blank() -> Label {
     Label { name: String::new(), color: BLACK, glow: false, waxed: false }
 }
 
+/// Что вставили в табличку мимо неё самой: её данные разошлись с надписью `kept` прошлого тика.
+/// Свечение и воск остаются её собственными.
+fn pasted(own: Option<&Label>, kept: Option<&Label>) -> Option<Label> {
+    let (own, kept) = (own?, kept?);
+    (own.name != kept.name || own.color != kept.color).then(|| Label { name: own.name.clone(), color: own.color, ..kept.clone() })
+}
+
 fn label_at(host: &dyn Host, level: LevelRef, p: Pos) -> Option<Label> {
     host.block_entity(level, p).and_then(|b| b.data(host)).and_then(|d| read(&d))
 }
@@ -229,6 +239,17 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
             world.names.insert(k, label.name.clone());
         }
         world.writes.insert(first, label);
+    }
+    for (pos, new) in std::mem::take(&mut world.pastes) {
+        let Some(first) = start(&*host, b.level, pos) else { continue };
+        let kept = world.plates.get(&first).map_or_else(|| label_at(&*host, b.level, first).unwrap_or_else(blank), |p| p.label.clone());
+        if kept.waxed {
+            continue;
+        }
+        if let Some(k) = b.at(first) {
+            world.names.insert(k, new.name.clone());
+        }
+        world.writes.insert(first, Label { name: new.name, color: new.color, ..kept });
     }
     // Незапечатанные таблички одной постройки показывают одно имя.
     let mut firsts: Vec<Pos> = world.plates.iter().filter(|(_, p)| p.first && !p.label.waxed).map(|(p, _)| *p).collect();
@@ -366,8 +387,19 @@ impl BlockEntityPart for Part {
         {
             let _ = level.set_block(host, e.pos, id, BlockUpdateFlags::CLIENTS);
         }
-        let own = read(&e.entity.nbt);
-        let order = lock(&WORLDS).entry(dim.clone()).or_default().writes.remove(&e.pos);
+        let stored = read(&e.entity.nbt);
+        let mut own = stored.clone();
+        let order = {
+            let mut worlds = lock(&WORLDS);
+            let world = worlds.entry(dim.clone()).or_default();
+            let kept = world.plates.get(&e.pos).map(|p| &p.label);
+            if let Some(new) = pasted(own.as_ref(), kept) {
+                // Своё — назад: вставку для всего ряда и постройки разберёт общий тик.
+                own = kept.cloned();
+                world.pastes.insert(e.pos, new);
+            }
+            world.writes.remove(&e.pos)
+        };
         let is_first = first == e.pos;
         let label = order.or_else(|| {
             if is_first {
@@ -378,7 +410,7 @@ impl BlockEntityPart for Part {
             }
         });
         let label = label.unwrap_or_else(blank);
-        if own.as_ref() != Some(&label) {
+        if stored.as_ref() != Some(&label) {
             write(&mut e.entity.nbt, &label);
             *e.reply = BlockEntityTickReply::Changed;
             host.block_entity_sync(e.pos);
@@ -619,6 +651,18 @@ mod tests {
         assert_eq!(read(&nbt), None);
         write(&mut nbt, &l);
         assert_eq!(read(&nbt), Some(l));
+    }
+
+    #[test]
+    fn a_paste_keeps_wax_and_glow() {
+        let kept = Label { name: "Борт".into(), color: 3, glow: true, waxed: false };
+        assert_eq!(pasted(Some(&kept), Some(&kept)), None);
+        assert_eq!(pasted(None, Some(&kept)), None);
+        assert_eq!(pasted(Some(&kept), None), None);
+        let waxed = Label { waxed: true, ..kept.clone() };
+        assert_eq!(pasted(Some(&waxed), Some(&kept)), None);
+        let new = Label { name: "Чайка".into(), color: 5, glow: false, waxed: true };
+        assert_eq!(pasted(Some(&new), Some(&kept)), Some(Label { name: "Чайка".into(), color: 5, glow: true, waxed: false }));
     }
 
     #[test]
