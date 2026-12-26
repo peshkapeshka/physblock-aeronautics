@@ -777,7 +777,8 @@ impl BlockEntityPart for Part {
 
     fn block_entity_update_tag(&self, e: &mut BlockEntityUpdateTagEvent<'_>) -> Option<Compound> {
         let mut out = Compound::default();
-        for key in [EXTENSION, FEET, TARGET, OTHER] {
+        out.insert(OTHER.into(), materials::sent(&e.entity.nbt, OTHER));
+        for key in [EXTENSION, FEET, TARGET] {
             if let Some(v) = e.entity.nbt.get(&key.into()) {
                 out.insert(key.into(), v.clone());
             }

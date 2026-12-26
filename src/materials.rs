@@ -102,6 +102,12 @@ fn by_name(id: &str) -> Material {
     Material { friction, restitution: if path == "slime_block" { 0.5 } else { 0.0 }, fragile, ..Material::weight(mass) }
 }
 
+/// Массив для клиента: Horizon дополняет данные блока у клиента, а не заменяет, и пропавший ключ
+/// остался бы там навсегда. Вместо него уходит пустой массив — читатели считают его пустотой.
+pub fn sent(nbt: &mod_api::Compound, key: &str) -> mod_api::Tag {
+    nbt.get(&key.into()).cloned().unwrap_or_else(|| mod_api::Tag::IntArray(Vec::new().into()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

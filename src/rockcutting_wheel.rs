@@ -156,9 +156,7 @@ impl BlockEntityPart for Part {
 
     fn block_entity_update_tag(&self, e: &mut BlockEntityUpdateTagEvent<'_>) -> Option<Compound> {
         let mut out = Compound::default();
-        if let Some(v) = e.entity.nbt.get(&LINK.into()) {
-            out.insert(LINK.into(), v.clone());
-        }
+        out.insert(LINK.into(), crate::materials::sent(&e.entity.nbt, LINK));
         Some(out)
     }
 

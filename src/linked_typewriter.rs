@@ -570,7 +570,12 @@ impl BlockEntityPart for Part {
     }
 
     fn block_entity_update_tag(&self, e: &mut BlockEntityUpdateTagEvent<'_>) -> Option<Compound> {
-        Some([KEYS, USER].into_iter().filter_map(|k| Some((k.into(), e.entity.nbt.get(&k.into())?.clone()))).collect())
+        let nbt = &e.entity.nbt;
+        let mut out = Compound::from_iter([(USER.into(), crate::materials::sent(nbt, USER))]);
+        if let Some(keys) = nbt.get(&KEYS.into()) {
+            out.insert(KEYS.into(), keys.clone());
+        }
+        Some(out)
     }
 
     fn block_entity_collect_components(&self, e: &mut mod_api::BlockEntityCollectComponentsEvent<'_>) -> Option<Compound> {

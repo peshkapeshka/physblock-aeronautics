@@ -207,7 +207,8 @@ impl Window {
                     *free = item;
                 }
             }
-            Button::Slot(_) => self.carried = if self.carried.is_some() { None } else { slot },
+            // Своя ячейка и пустая кладут предмет обратно, другая — меняет его на свой (`GhostItemMenu.clicked`).
+            Button::Slot(_) => self.carried = if self.carried == slot { None } else { slot },
         }
         false
     }
@@ -249,7 +250,9 @@ fn item(host: &dyn ClientHost, draw: &mut dyn DrawContext, item: &Compound, at: 
 }
 
 fn slots(host: &dyn ClientHost) -> Vec<(u32, ItemStack)> {
-    host.local_player().and_then(|p| p.inventory_slots(host)).unwrap_or_default()
+    // `inventory_slots` отвечает только серверу; клиенту виден рюкзак открытого окна игрока (46 ячеек).
+    let Some(menu) = host.local_player().and_then(|p| p.container_menu(host)).filter(|m| m.slot_count(host) == Some(46)) else { return Vec::new() };
+    (0..36).filter_map(|i| Some((i, menu.slot(host, if i < 9 { i as usize + 36 } else { i as usize })??))).collect()
 }
 
 fn icon_button(draw: &mut dyn DrawContext, w: &Window, b: Button, [x, y]: [f32; 2], over: bool, active: bool) {
