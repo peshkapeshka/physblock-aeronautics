@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "simualted:nameplate_dyeing",
+  "ingredients": [
+    "#c:dyes/yellow",
+    "#physblock_aeronautics:nameplate_items"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:yellow_nameplate"
+  }
+}

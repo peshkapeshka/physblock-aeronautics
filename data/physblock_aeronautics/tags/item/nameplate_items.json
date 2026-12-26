@@ -1,0 +1,20 @@
+{
+  "values": [
+    "physblock_aeronautics:white_nameplate",
+    "physblock_aeronautics:orange_nameplate",
+    "physblock_aeronautics:magenta_nameplate",
+    "physblock_aeronautics:light_blue_nameplate",
+    "physblock_aeronautics:yellow_nameplate",
+    "physblock_aeronautics:lime_nameplate",
+    "physblock_aeronautics:pink_nameplate",
+    "physblock_aeronautics:gray_nameplate",
+    "physblock_aeronautics:light_gray_nameplate",
+    "physblock_aeronautics:cyan_nameplate",
+    "physblock_aeronautics:purple_nameplate",
+    "physblock_aeronautics:blue_nameplate",
+    "physblock_aeronautics:brown_nameplate",
+    "physblock_aeronautics:green_nameplate",
+    "physblock_aeronautics:red_nameplate",
+    "physblock_aeronautics:black_nameplate"
+  ]
+}

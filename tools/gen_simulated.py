@@ -8,7 +8,7 @@ spec.loader.exec_module(base)
 ID, put, own, recipe, turned = base.ID, base.put, base.own, base.recipe, base.turned
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources"
 # Достижения перенесённых блоков; корень зовётся иначе: `root` занят Aeronautics.
-ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "what_goes_down", "must_come_up")
+ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "i_declare_thee", "what_goes_down", "must_come_up")
 FACES = ("down", "up", "north", "south", "west", "east")
 
 def block(name, value, item, craft=True):
@@ -219,6 +219,16 @@ block("spring", {
         f"{f},{size}": [turned((k, 0, k, 16 - k, 4, 16 - k), f)] for f in FACES for size, k in (("small", 5), ("medium", 4), ("large", 3))}},
 }, "simulated:item/spring")
 
+PLATES = [f"{c}_nameplate" for c in base.COLORS]
+for name in PLATES:
+    block(name, {
+        "template": "minecraft:oak_planks", "properties": WOOD | {"occludes": False},
+        "state_properties": {"facing": {"type": "enum", "values": list(QUARTERS)}, "position": {"type": "enum", "values": ["single", "left", "right", "middle"]}},
+        "shapes": {"properties": ["facing"], "values": {f: [around((0, 3, 12, 16, 13, 16), n)] for f, n in quarters.items()}},
+    }, f"simulated:item/{name}", craft=name == "white_nameplate")
+    put(f"data/{ID}/recipe/crafting/{name}_from_other_nameplate.json", recipe(own(json.loads((sim / f"data/simulated/recipe/crafting/{name}_from_other_nameplate.json").read_text()))))
+put(f"data/{ID}/tags/item/nameplate_items.json", {"values": [f"{ID}:{n}" for n in PLATES]})
+
 # Симметричные паруса: форма — плита 4/16 поперёк оси.
 SAILS = [f"{c}_symmetric_sail" for c in base.COLORS]
 flat = (0, 6, 0, 16, 10, 16)
@@ -243,7 +253,7 @@ put(f"data/{ID}/tags/block/symmetric_sails.json", {"values": [f"{ID}:{n}" for n 
 for tool in ("axe", "pickaxe"):
     path = f"data/minecraft/tags/block/mineable/{tool}.json"
     value = json.loads((base.root / path).read_text())
-    value["values"] = sorted(set(value["values"]) | {f"{ID}:velocity_sensor", f"{ID}:altitude_sensor", f"{ID}:gimbal_sensor", f"{ID}:laser_pointer", f"{ID}:laser_sensor", f"{ID}:optical_sensor", f"{ID}:directional_gearshift", f"{ID}:analog_transmission", f"{ID}:throttle_lever", f"{ID}:navigation_table", f"{ID}:steering_wheel", f"{ID}:torsion_spring", f"{ID}:directional_linked_receiver", f"{ID}:modulating_linked_receiver"} | ({f"{ID}:swivel_bearing", f"{ID}:swivel_bearing_link_block", f"{ID}:redstone_magnet", f"{ID}:spring"} | {f"{ID}:{n}" for n in HANDLES + ENGINES} if tool == "pickaxe" else set()) | ({f"{ID}:{n}" for n in SAILS} if tool == "axe" else set()))
+    value["values"] = sorted(set(value["values"]) | {f"{ID}:velocity_sensor", f"{ID}:altitude_sensor", f"{ID}:gimbal_sensor", f"{ID}:laser_pointer", f"{ID}:laser_sensor", f"{ID}:optical_sensor", f"{ID}:directional_gearshift", f"{ID}:analog_transmission", f"{ID}:throttle_lever", f"{ID}:navigation_table", f"{ID}:steering_wheel", f"{ID}:torsion_spring", f"{ID}:directional_linked_receiver", f"{ID}:modulating_linked_receiver"} | ({f"{ID}:swivel_bearing", f"{ID}:swivel_bearing_link_block", f"{ID}:redstone_magnet", f"{ID}:spring"} | {f"{ID}:{n}" for n in HANDLES + ENGINES} if tool == "pickaxe" else set()) | ({f"{ID}:{n}" for n in SAILS + PLATES} if tool == "axe" else set()))
     put(path, value)
 
 for name in ADVANCEMENTS:

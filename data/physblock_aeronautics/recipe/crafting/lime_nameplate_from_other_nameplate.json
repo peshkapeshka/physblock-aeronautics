@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "simualted:nameplate_dyeing",
+  "ingredients": [
+    "#c:dyes/lime",
+    "#physblock_aeronautics:nameplate_items"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:lime_nameplate"
+  }
+}

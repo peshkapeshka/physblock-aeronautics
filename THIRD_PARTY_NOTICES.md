@@ -22,6 +22,7 @@
 * `src/magnet.rs` — `RedstoneMagnetBlock`, `RedstoneMagnetBlockEntity`, `MagnetPair`, `MagnetMap`, `MagnetFieldParticle`.
 * `src/portable_engine.rs` — `PortableEngineBlock`, `PortableEngineBlockEntity`, `PortableEngineRenderer`, `PortableEngineDisplaySource`.
 * `src/handle.rs` — `HandleBlock`, `HandleBlockEntity`, `ClientHandleHandler`, `UpdatePlayerUsingHandlePacket`.
+* `src/nameplate.rs` — `NameplateBlock`, `NameplateBlockEntity`, `NameplateRenderer`, `NameplateScreen`.
 * `src/spring.rs` — `SpringBlock`, `SpringBlockEntity`, `SpringItem`, `SpringItemHandler`, `SpringRenderer`, `PlaceSpringPacket`.
 * `src/swivel_bearing.rs` — `SwivelBearingBlock`, `SwivelBearingBlockEntity`, `SwivelBearingRenderer`, `SwivelBearingPlateBlock`, `SwivelBearingPlateBlockEntity`.
 * `src/throttle_lever.rs` — `ThrottleLeverBlock`, `ThrottleLeverBlockEntity`, `ThrottleLeverHandler`, `ThrottleLeverRenderer`, `ThrottleLeverClientGripHandler`, `ThrottleLeverSignalPacket`.

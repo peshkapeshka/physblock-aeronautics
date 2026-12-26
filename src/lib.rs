@@ -22,6 +22,7 @@ mod rockcutting_wheel;
 mod sky;
 mod slowdown;
 mod spring;
+mod nameplate;
 mod smart_propeller;
 mod steering_wheel;
 mod link_receivers;
@@ -72,6 +73,7 @@ impl Hooks for Mod {
         spring::register(r);
         rockcutting_wheel::register(r);
         borehead_bearing::register(r);
+        nameplate::register(r);
     }
 
     fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
@@ -92,6 +94,7 @@ impl Hooks for Mod {
         handle::client_tick(host);
         spring::client_tick(host);
         borehead_bearing::client_tick();
+        nameplate::client_tick(host);
     }
 
     fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {
@@ -126,15 +129,16 @@ impl Hooks for Mod {
 
     fn screen_render_post(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenRenderPostEvent<'_>) {
         altitude_sensor::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
+        nameplate::render(host, e.draw, e.screen.mouse);
         link_receivers::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
     }
 
     fn screen_mouse_button_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonPressedPreEvent<'_>) -> mod_api::Flow {
-        if link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, false) || link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_button_released_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonReleasedPreEvent<'_>) -> mod_api::Flow {
-        if link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, true) || link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_scrolled_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseScrolledPreEvent<'_>) -> mod_api::Flow {
@@ -147,7 +151,11 @@ impl Hooks for Mod {
     }
 
     fn screen_key_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenKeyPressedPreEvent<'_>) -> mod_api::Flow {
-        if link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::key(host, e.key, e.modifiers) || link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn screen_char_typed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenCharTypedPreEvent<'_>) -> mod_api::Flow {
+        if nameplate::typed(host, e.c) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn movement_input(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::MovementInputEvent) {
@@ -215,7 +223,7 @@ impl Hooks for Mod {
 
     fn right_click_block(&self, mut host: mod_api::HostSide, e: &mut mod_api::RightClickBlockEvent<'_>) -> mod_api::Flow {
         if let mod_api::HostSide::Client(host) = &mut host
-            && (altitude_sensor::click(&mut **host, e.click) || link_receivers::click(&mut **host, e.click))
+            && (altitude_sensor::click(&mut **host, e.click) || link_receivers::click(&mut **host, e.click) || nameplate::open(&mut **host, e.click))
         {
             *e.cancellation_result = mod_api::InteractionResult::Success;
             return mod_api::Flow::Cancel;
@@ -242,6 +250,7 @@ impl Hooks for Mod {
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
         borehead_bearing::unload(e.dimension);
+        nameplate::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);
