@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "physblock_aeronautics:envelope",
+  "key": {
+    "S": "minecraft:stick",
+    "W": "minecraft:yellow_wool"
+  },
+  "pattern": [
+    "WS",
+    "SW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "physblock_aeronautics:yellow_envelope"
+  }
+}

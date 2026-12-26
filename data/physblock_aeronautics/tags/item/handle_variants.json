@@ -1,0 +1,21 @@
+{
+  "values": [
+    "physblock_aeronautics:copper_handle",
+    "physblock_aeronautics:white_handle",
+    "physblock_aeronautics:orange_handle",
+    "physblock_aeronautics:magenta_handle",
+    "physblock_aeronautics:light_blue_handle",
+    "physblock_aeronautics:yellow_handle",
+    "physblock_aeronautics:lime_handle",
+    "physblock_aeronautics:pink_handle",
+    "physblock_aeronautics:gray_handle",
+    "physblock_aeronautics:light_gray_handle",
+    "physblock_aeronautics:cyan_handle",
+    "physblock_aeronautics:purple_handle",
+    "physblock_aeronautics:blue_handle",
+    "physblock_aeronautics:brown_handle",
+    "physblock_aeronautics:green_handle",
+    "physblock_aeronautics:red_handle",
+    "physblock_aeronautics:black_handle"
+  ]
+}

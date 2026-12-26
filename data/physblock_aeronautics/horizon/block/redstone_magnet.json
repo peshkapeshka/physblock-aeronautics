@@ -1,0 +1,28 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "occludes": false,
+    "sounds": "minecraft:netherite_block"
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "powered": {
+      "type": "boolean"
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.simulated.redstone_magnet"
+    }
+  }
+}

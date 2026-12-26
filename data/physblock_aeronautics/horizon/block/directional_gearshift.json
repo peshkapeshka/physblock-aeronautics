@@ -1,0 +1,37 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 1.5,
+    "explosion_resistance": 6.0,
+    "sounds": "minecraft:stone",
+    "occludes": false,
+    "requires_tool": true
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "axis_along_first": {
+      "type": "boolean"
+    },
+    "left_powered": {
+      "type": "boolean"
+    },
+    "right_powered": {
+      "type": "boolean"
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.simulated.directional_gearshift"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "physblock_aeronautics:get_a_grip",
+  "criteria": {
+    "0": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "color": "#DBA213",
+      "translate": "advancement.simulated.unpowered_steering.desc"
+    },
+    "icon": {
+      "count": 1,
+      "id": "physblock_aeronautics:steering_wheel"
+    },
+    "title": {
+      "translate": "advancement.simulated.unpowered_steering"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

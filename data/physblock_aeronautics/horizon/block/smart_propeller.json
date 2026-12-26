@@ -1,0 +1,71 @@
+{
+  "template": "minecraft:copper_block",
+  "properties": {
+    "hardness": 3.0,
+    "explosion_resistance": 6.0,
+    "occludes": false
+  },
+  "state_properties": {
+    "axis": {
+      "type": "enum",
+      "values": [
+        "x",
+        "z"
+      ]
+    },
+    "ceiling": {
+      "type": "boolean"
+    },
+    "reversed": {
+      "type": "boolean"
+    }
+  },
+  "shapes": {
+    "properties": [
+      "ceiling"
+    ],
+    "values": {
+      "false": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.25,
+          1.0
+        ],
+        [
+          0.125,
+          0.25,
+          0.125,
+          0.875,
+          0.625,
+          0.875
+        ]
+      ],
+      "true": [
+        [
+          0.0,
+          0.75,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.125,
+          0.375,
+          0.125,
+          0.875,
+          0.75,
+          0.875
+        ]
+      ]
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.aeronautics.smart_propeller"
+    }
+  }
+}

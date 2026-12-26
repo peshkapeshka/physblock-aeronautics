@@ -1,0 +1,15 @@
+{
+  "template": "minecraft:leather_helmet",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.aeronautics.aviators_goggles"
+    },
+    "minecraft:max_damage": 165,
+    "!minecraft:dyed_color": {},
+    "minecraft:equippable": {
+      "slot": "head",
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "asset_id": "physblock_aeronautics:aviators_goggles"
+    }
+  }
+}

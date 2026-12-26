@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "physblock_aeronautics:sail_asymmetry",
+  "ingredients": [
+    "physblock_aeronautics:white_symmetric_sail"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create:white_sail"
+  }
+}

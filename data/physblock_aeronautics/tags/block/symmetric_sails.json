@@ -1,0 +1,20 @@
+{
+  "values": [
+    "physblock_aeronautics:white_symmetric_sail",
+    "physblock_aeronautics:orange_symmetric_sail",
+    "physblock_aeronautics:magenta_symmetric_sail",
+    "physblock_aeronautics:light_blue_symmetric_sail",
+    "physblock_aeronautics:yellow_symmetric_sail",
+    "physblock_aeronautics:lime_symmetric_sail",
+    "physblock_aeronautics:pink_symmetric_sail",
+    "physblock_aeronautics:gray_symmetric_sail",
+    "physblock_aeronautics:light_gray_symmetric_sail",
+    "physblock_aeronautics:cyan_symmetric_sail",
+    "physblock_aeronautics:purple_symmetric_sail",
+    "physblock_aeronautics:blue_symmetric_sail",
+    "physblock_aeronautics:brown_symmetric_sail",
+    "physblock_aeronautics:green_symmetric_sail",
+    "physblock_aeronautics:red_symmetric_sail",
+    "physblock_aeronautics:black_symmetric_sail"
+  ]
+}

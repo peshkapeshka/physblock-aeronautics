@@ -1,0 +1,58 @@
+# Чужой код в этом моде
+
+Перенесён код Create Aeronautics, Create Simulated и Create Offroad
+(https://github.com/Creators-of-Aeronautics/Simulated-Project). Их модели, текстуры, звуки и переводы
+(All Rights Reserved) сюда не входят.
+
+* `src/balloon.rs` — `BalloonBuilder`, `BalloonLayerGraph`, `BalloonLayerData`, `Balloon`, `ServerBalloon`, `*LiftingGas`.
+* `src/envelope.rs` — `EnvelopeBlock`, `EnvelopeEncasedShaftBlock`.
+* `src/hot_air.rs` — `HotAirBurnerBlock(Entity)`, `HotAirBurnerValueBehaviour`, `SteamVentBlock(Entity)`,
+  `BlockEntityLiftingGasProvider`, `BalloonMap`, `GustEntity`.
+* `src/gas_fx.rs` — клиентская часть горелки и клапана, `HotAirBurnerRenderer`, `SteamVentRenderer`,
+  `GasEmitterRenderHandler`, `BalloonBurnerSoundInstance`, `HotAirEmberParticle` (движение), `GustEntity`. Шейдер пламени не перенесён: он в закрытых `assets/`.
+* `src/smart_propeller.rs` — поведение `SmartPropellerBlock(Entity)`, `BasePropellerBlockEntity`.
+* `src/cannon.rs` — `MountedPotatoCannonBlock(Entity)`, `MountedPotatoCannonInventory`, `MountedPotatoCannonRenderer`.
+* `src/crystal.rs`, `src/levitite.rs` — `LevititeCrystallizerManager`, `LevititeBlendTicker`, `LevititeBlendHelper`, `Levitite(Soul)CrystalPropagationContext`, `LevititeCatalystCrystallizationPacket`, `Levitating`, `AeroSpriteShift`.
+* `src/sky.rs` — `SimulatedAdvancement`, `Converter`, `ItemEntityMixin`.
+* `src/gimbal_sensor.rs` — `GimbalSensorBlock`, `GimbalSensorBlockEntity`, `GimbalSensorRenderer`, `GimbalSensorDisplaySource`.
+* `src/nav_table.rs` — `NavTableBlock`, `NavTableBlockEntity`, `NavTableInventory`, `NavTableRenderer`, `NavigationTarget`, `CompassNavigationTarget`, `RecoveryCompassNavigationTarget`, `MapNavigationTarget`, `MagnetNavigationTarget`, `NavigationTableDisplaySource`.
+* `src/steering_wheel.rs` — `SteeringWheelBlock`, `SteeringWheelBlockEntity`, `SteeringWheelHandler`, `SteeringWheelRenderer`, `SteeringWheelPacket`.
+* `src/torsion_spring.rs` — `TorsionSpringBlock`, `TorsionSpringBlockEntity`, `TorsionSpringRenderer`.
+* `src/link_receivers.rs` — `AbstractLinkedReceiverBlockEntity`, `DirectionalLinkedReceiver*`, `ModulatingLinkedReceiver*`, `ModulatingLinkVisual`, `ConfigureModulatingLinkedRecieverPacket`.
+* `src/magnet.rs` — `RedstoneMagnetBlock`, `RedstoneMagnetBlockEntity`, `MagnetPair`, `MagnetMap`, `MagnetFieldParticle`.
+* `src/handle.rs` — `HandleBlock`, `HandleBlockEntity`, `ClientHandleHandler`, `UpdatePlayerUsingHandlePacket`.
+* `src/swivel_bearing.rs` — `SwivelBearingBlock`, `SwivelBearingBlockEntity`, `SwivelBearingRenderer`, `SwivelBearingPlateBlock`, `SwivelBearingPlateBlockEntity`.
+* `src/throttle_lever.rs` — `ThrottleLeverBlock`, `ThrottleLeverBlockEntity`, `ThrottleLeverHandler`, `ThrottleLeverRenderer`, `ThrottleLeverClientGripHandler`, `ThrottleLeverSignalPacket`.
+* `src/altitude_sensor.rs` — `AltitudeSensorBlock`, `AltitudeSensorBlockEntity`, `AltitudeSensorRenderer`, `AltitudeSensorScreen`, `ConfigureAltitudeSensorPacket`, `AltitudeSensorDisplaySource`.
+* `src/velocity_sensor.rs` — `VelocitySensorBlock`, `VelocitySensorBlockEntity`, `VelocitySensorRenderer`, `AbstractDirectionalAxisBlock`.
+* `src/lasers.rs` — `LaserPointerBlock(Entity)`, `LaserPointerRenderer`, `LaserSensorBlock(Entity)`, `LaserSensorInteractorBehaviour`, `OpticalSensorBlock(Entity)`, `OpticalSensorRenderer`, `LaserBehaviour`, `AbstractLaserRenderer`, `SimColors`.
+* `src/blend.rs` — поведение левититовой смеси в мире: `LevititeBlendLiquidBlock` и связанные с ней классы Create Aeronautics.
+* `src/propeller_bearing.rs`, `src/slowdown.rs` — `PropellerBearingBlockEntity`, `GyroscopicPropellerBearingBlockEntity`, `PropellerBearingContraptionEntity`.
+* `src/tab.rs` — вид вкладки: `SimulatedCreativeTab` Create Simulated.
+* `src/sails.rs` — `SymmetricSailBlock` и `SymmetricSailPlacementHelper` Create Simulated.
+* `src/transmission.rs` — `AnalogTransmissionBlock(Entity)` Create Simulated.
+* `src/gearshift.rs` — `DirectionalGearshiftBlock(Entity)` и `DirectionalGearshiftRenderer` Create Simulated.
+* `src/counters.rs` — `RedstoneAccumulatorBlock(Entity)`, `RedstoneInductorBlock(Entity)` Create Simulated.
+* `data/` — рецепты, теги и добыча тех же модов.
+
+MIT License
+
+Copyright (c) The Simulated Team / The Creators of Aeronautics
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

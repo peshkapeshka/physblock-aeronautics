@@ -1,0 +1,238 @@
+//! Create Aeronautics, Simulated и Offroad для physblock: блоки, которых нет в самом physblock.
+//! Откуда что перенесено — `THIRD_PARTY_NOTICES.md`.
+
+mod altitude_sensor;
+mod balloon;
+mod blend;
+mod cannon;
+mod counters;
+mod crystal;
+mod envelope;
+mod gas_fx;
+mod gearshift;
+mod lasers;
+mod levitite;
+mod nav_table;
+mod gimbal_sensor;
+mod hot_air;
+mod propeller_bearing;
+mod sky;
+mod slowdown;
+mod smart_propeller;
+mod steering_wheel;
+mod link_receivers;
+mod torsion_spring;
+mod magnet;
+mod handle;
+mod swivel_bearing;
+pub mod tab;
+mod sails;
+mod throttle_lever;
+mod transmission;
+mod velocity_sensor;
+
+use mod_api::{self, Hooks, Registrar, RegistrationContext};
+
+#[derive(Default)]
+struct Mod;
+
+#[mod_api::horizon_mod]
+impl Hooks for Mod {
+    fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        envelope::register(r);
+        hot_air::register(r);
+        smart_propeller::register(r);
+        propeller_bearing::register(r);
+        cannon::register(r);
+        levitite::register(r);
+        blend::register();
+        sky::register(r);
+        velocity_sensor::register(r);
+        altitude_sensor::register(r);
+        gimbal_sensor::register(r);
+        lasers::register(r);
+        counters::register(r);
+        gearshift::register(r);
+        transmission::register(r);
+        sails::register(r);
+        throttle_lever::register(r);
+        nav_table::register(r);
+        swivel_bearing::register(r);
+        steering_wheel::register(r);
+        torsion_spring::register(r);
+        link_receivers::register(r);
+        magnet::register(r);
+        handle::register(r);
+    }
+
+    fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
+        gas_fx::particles(e);
+        magnet::particles(e);
+    }
+
+    fn client_tick_post(&self, host: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientTickPostEvent) {
+        gas_fx::client_tick(host);
+        propeller_bearing::client_tick(host);
+        cannon::client_tick();
+        blend::client_tick(host);
+        altitude_sensor::client_tick(host);
+        lasers::client_tick();
+        throttle_lever::client_tick(host);
+        steering_wheel::client_tick(host);
+        link_receivers::client_tick(host);
+        handle::client_tick(host);
+    }
+
+    fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {
+        counters::sparkle(host, e);
+        throttle_lever::sparkle(host, e);
+    }
+
+    fn register_render_pipelines(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterRenderPipelinesEvent<'_>) {
+        lasers::pipelines(e);
+    }
+
+    fn client_setup(&self, host: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientSetupEvent) {
+        lasers::resolve(&*host);
+    }
+
+    fn client_resources_reloaded(&self, host: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientResourcesReloadedEvent) {
+        lasers::resolve(&*host);
+    }
+
+    fn submit_custom_geometry(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
+        lasers::render(e);
+    }
+
+    fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
+        tab::edit(host, e);
+    }
+
+    fn screen_render_foreground(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenRenderForegroundEvent<'_>) {
+        tab::render(host, e);
+    }
+
+    fn screen_render_post(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenRenderPostEvent<'_>) {
+        altitude_sensor::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
+        link_receivers::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
+    }
+
+    fn screen_mouse_button_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonPressedPreEvent<'_>) -> mod_api::Flow {
+        if link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn screen_mouse_button_released_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonReleasedPreEvent<'_>) -> mod_api::Flow {
+        if link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn screen_mouse_scrolled_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseScrolledPreEvent<'_>) -> mod_api::Flow {
+        if link_receivers::scroll(host, e.screen.mouse, e.scroll[1]) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn screen_mouse_moved_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseMovedPreEvent<'_>) -> mod_api::Flow {
+        altitude_sensor::moved(host, e.screen.mouse, e.modifiers);
+        mod_api::Flow::Continue
+    }
+
+    fn screen_key_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenKeyPressedPreEvent<'_>) -> mod_api::Flow {
+        if link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn movement_input(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::MovementInputEvent) {
+        handle::input(e);
+        blend::input(host, e);
+    }
+
+    fn play_sound(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::PlaySoundEvent<'_>) {
+        blend::sound(e);
+    }
+
+    fn entity_tick_listened(&self, _: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickListenedEvent) {
+        e.listened = true;
+    }
+
+    fn entity_tick_post(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickPostEvent<'_>) {
+        blend::mob_tick(host, e.entity);
+    }
+
+    fn living_breathe(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::LivingBreatheEvent) {
+        blend::breathe(&*host, e);
+    }
+
+    fn register_face_sprite_pickers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterFaceSpritePickersEvent<'_>) {
+        levitite::pickers(e);
+    }
+
+    fn register_fluid_models(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterFluidModelsEvent<'_>) {
+        levitite::fluid_models(e);
+    }
+
+    fn fluid_tick(&self, _level: &dyn mod_api::LevelHost, e: &mut mod_api::FluidTickEvent<'_>) -> mod_api::Flow {
+        levitite::fluid_tick(e.dimension.key().id(), [e.pos.x, e.pos.y, e.pos.z], e.fluid);
+        mod_api::Flow::Continue
+    }
+
+    fn level_tick_post(&self, host: mod_api::HostSide, e: &mut mod_api::LevelTickPostEvent) {
+        if let mod_api::HostSide::Server(host) = host {
+            levitite::level_tick(host, e.level);
+            sky::tick(host, e.level);
+        }
+    }
+
+    fn level_tick_pre(&self, host: mod_api::HostSide, e: &mut mod_api::LevelTickPreEvent) {
+        if let mod_api::HostSide::Server(host) = host {
+            levitite::drift(host, e.level);
+        }
+    }
+
+    fn entity_join_level(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityJoinLevelEvent<'_>) -> mod_api::Flow {
+        levitite::joined(host, e);
+        mod_api::Flow::Continue
+    }
+
+    fn right_click_item(&self, host: mod_api::HostSide, e: &mut mod_api::RightClickItemEvent<'_>) -> mod_api::Flow {
+        if let mod_api::HostSide::Client(host) = &host {
+            blend::bucket(&**host, e.click.player, e.click.stack);
+        }
+        if levitite::click(host, e.click.player, e.click.hand, e.click.stack) {
+            *e.cancellation_result = mod_api::InteractionResult::Success;
+            return mod_api::Flow::Cancel;
+        }
+        mod_api::Flow::Continue
+    }
+
+    fn right_click_block(&self, mut host: mod_api::HostSide, e: &mut mod_api::RightClickBlockEvent<'_>) -> mod_api::Flow {
+        if let mod_api::HostSide::Client(host) = &mut host
+            && (altitude_sensor::click(&mut **host, e.click) || link_receivers::click(&mut **host, e.click))
+        {
+            *e.cancellation_result = mod_api::InteractionResult::Success;
+            return mod_api::Flow::Cancel;
+        }
+        if e.click.stack.is_some_and(|s| levitite::click(host, e.click.player, e.click.hand, s)) {
+            *e.cancellation_result = mod_api::InteractionResult::Success;
+            return mod_api::Flow::Cancel;
+        }
+        mod_api::Flow::Continue
+    }
+
+    fn level_unload(&self, _host: &mut dyn mod_api::ServerHost, e: &mut mod_api::LevelUnloadEvent<'_>) {
+        levitite::unload(e.dimension);
+        sky::unload(e.dimension);
+        altitude_sensor::unload(e.dimension);
+        gimbal_sensor::unload(e.dimension);
+        lasers::unload(e.dimension);
+        counters::unload();
+        velocity_sensor::unload(e.dimension);
+        throttle_lever::unload(e.dimension);
+        steering_wheel::unload(e.dimension);
+        torsion_spring::unload(e.dimension);
+        link_receivers::unload(e.dimension);
+        magnet::unload(e.dimension);
+        handle::unload(e.dimension);
+        nav_table::unload(e.dimension);
+    }
+
+    fn block_changed(&self, _level: &dyn mod_api::LevelHost, e: &mut mod_api::BlockChangedEvent) {
+        hot_air::changed(e.dimension.key().id(), [e.pos.x, e.pos.y, e.pos.z], e.old, e.new);
+    }
+}

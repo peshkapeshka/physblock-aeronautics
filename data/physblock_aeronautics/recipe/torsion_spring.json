@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "create:shaft",
+    "C": "create:andesite_casing",
+    "S": "physblock_aeronautics:spring"
+  },
+  "pattern": [
+    "A",
+    "S",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:torsion_spring"
+  }
+}

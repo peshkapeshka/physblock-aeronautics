@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "model": "simulated:models/block/steering_wheel/wheel.obj",
+  "textures": {
+    "steering_wheel": "simulated:block/steering_wheel",
+    "planks": "minecraft:block/bamboo_planks",
+    "particle": "create:block/andesite_casing"
+  }
+}

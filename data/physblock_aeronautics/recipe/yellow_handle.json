@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "physblock_aeronautics:handle_variants",
+  "ingredients": [
+    "physblock_aeronautics:iron_handle",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:yellow_handle"
+  }
+}

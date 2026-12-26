@@ -1,0 +1,95 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 5.0,
+    "explosion_resistance": 1200.0,
+    "sounds": "minecraft:netherite_block",
+    "requires_tool": true,
+    "occludes": false
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    }
+  },
+  "shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "down": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.24375000000000002,
+          1.0
+        ]
+      ],
+      "up": [
+        [
+          0.0,
+          0.75625,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "north": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.24375000000000002
+        ]
+      ],
+      "south": [
+        [
+          0.0,
+          0.0,
+          0.75625,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "west": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.24375000000000002,
+          1.0,
+          1.0
+        ]
+      ],
+      "east": [
+        [
+          0.75625,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.simulated.swivel_bearing_link_block"
+    }
+  }
+}

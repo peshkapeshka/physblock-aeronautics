@@ -1,0 +1,39 @@
+id = "physblock_aeronautics"
+name = "physblock: Aeronautics"
+version = "0.1.0"
+description = "The rest of Create Aeronautics, Simulated and Offroad for physblock. Unofficial port."
+authors = []
+license = "MIT"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+# `aeronautics`, `simulated` и `offroad` держит physblock, а одно имя — только у одного мода. Модели, текстуры,
+# звуки и переводы — из jar, которые подключает physblock.
+
+[dependencies]
+physblock = "^0.1"
+
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+# Творческий режим: пустые ряды под баннеры разделов во вкладке аддона.
+[[native.mixin]]
+id = "tab_rows"
+target = "horizon_client::game::creative_screen::Game::draw_creative"
+kind = "HEAD"
+helper = "src/mixins/tab_rows.rs"
+bindings = [{ name = "game", ty = "&mut Game<'_>", value = "&mut *self" }]
+
+# Название раздела в подсказке предмета, под именами вкладок.
+[[native.mixin]]
+id = "tab_tooltip"
+target = "horizon_client::game::creative_screen::Game::creative_tooltip_tabs"
+kind = "RETURN"
+helper = "src/mixins/tab_tooltip.rs"
+bindings = [
+    { name = "lines", ty = "Vec<(horizon_client::text::Text, u32)>", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "stack", ty = "&ItemStack", value = "stack" },
+]

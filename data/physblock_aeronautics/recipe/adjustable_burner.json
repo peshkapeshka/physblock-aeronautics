@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "create:andesite_alloy",
+    "C": "#physblock_aeronautics:burner_fire",
+    "R": "#c:dusts/redstone",
+    "S": "#c:plates/iron"
+  },
+  "pattern": [
+    "S S",
+    "SCS",
+    "ARA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:adjustable_burner"
+  }
+}

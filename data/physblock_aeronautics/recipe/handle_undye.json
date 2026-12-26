@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "physblock_aeronautics:handle_variants",
+  "ingredients": [
+    "#physblock_aeronautics:handle_variants"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:iron_handle"
+  }
+}

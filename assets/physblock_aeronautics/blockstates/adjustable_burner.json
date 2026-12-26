@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "variant=fire": {
+      "model": "aeronautics:block/adjustable_burner/block_fire"
+    },
+    "variant=soulful": {
+      "model": "aeronautics:block/adjustable_burner/block_soulful"
+    }
+  }
+}

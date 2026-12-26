@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "axis=x,ceiling=false": {
+      "model": "aeronautics:block/smart_propeller/block",
+      "y": 90
+    },
+    "axis=x,ceiling=true": {
+      "model": "aeronautics:block/smart_propeller/block",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,ceiling=false": {
+      "model": "aeronautics:block/smart_propeller/block"
+    },
+    "axis=z,ceiling=true": {
+      "model": "aeronautics:block/smart_propeller/block",
+      "x": 180
+    }
+  }
+}

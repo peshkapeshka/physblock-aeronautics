@@ -1,0 +1,14 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 7.0,
+    "explosion_resistance": 20.0,
+    "light": 10,
+    "sounds": "minecraft:amethyst_block"
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.aeronautics.levitite"
+    }
+  }
+}

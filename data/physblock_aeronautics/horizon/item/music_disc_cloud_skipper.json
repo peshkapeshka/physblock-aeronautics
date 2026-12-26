@@ -1,0 +1,11 @@
+{
+  "template": "minecraft:music_disc_cat",
+  "max_stack_size": 1,
+  "rarity": "rare",
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.aeronautics.music_disc_cloud_skipper"
+    },
+    "minecraft:jukebox_playable": "physblock_aeronautics:cloud_skipper"
+  }
+}
