@@ -15,6 +15,7 @@ mod diagram_ui;
 mod diagram_view;
 mod dig;
 mod docking_connector;
+mod end_sea;
 mod envelope;
 mod forces;
 mod gas_fx;
@@ -39,6 +40,7 @@ mod link_receivers;
 mod linked_typewriter;
 mod torsion_spring;
 mod magnet;
+mod materials;
 mod handle;
 mod physics_staff;
 mod goals;
@@ -49,6 +51,7 @@ mod swivel_bearing;
 pub mod tab;
 mod sails;
 mod throttle_lever;
+mod tips;
 mod transmission;
 mod transmit;
 mod typewriter_ui;
@@ -63,6 +66,7 @@ struct Mod;
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         forces::register();
+        end_sea::register();
         envelope::register(r);
         hot_air::register(r);
         smart_propeller::register(r);
@@ -217,6 +221,11 @@ impl Hooks for Mod {
         linked_typewriter::keeps_playing(e.new.id).then_some(mod_api::ScreenOpening::Cancel)
     }
 
+    fn render_tooltip_gather_components(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderTooltipGatherComponentsEvent<'_>) -> mod_api::Flow {
+        tips::gather(host, e);
+        mod_api::Flow::Continue
+    }
+
     fn render_gui_post(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderGuiPostEvent<'_>) {
         staff_client::icons(host, e.draw);
         linked_typewriter::hud(host, e.draw);
@@ -335,6 +344,7 @@ impl Hooks for Mod {
 
     fn level_unload(&self, _host: &mut dyn mod_api::ServerHost, e: &mut mod_api::LevelUnloadEvent<'_>) {
         forces::unload(e.dimension);
+        end_sea::unload(e.dimension);
         levitite::unload(e.dimension);
         sky::unload(e.dimension);
         altitude_sensor::unload(e.dimension);

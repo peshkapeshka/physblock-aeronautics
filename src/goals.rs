@@ -7,6 +7,7 @@ use crate::linked_typewriter::lock;
 use mod_api::{BlockClick, Hand, Host, ItemStack, LivingRef, PlayerRef, ServerHost, Tag};
 use std::sync::Mutex;
 
+const GLUE: &str = "simulated:honey_glue";
 const ROPE: &str = "simulated:rope_coupling";
 /// Первый конец верёвки, запомненный мотком.
 const FIRST: &str = "simulated:rope_first_connection";
@@ -33,7 +34,27 @@ fn is_holder(state: &str) -> bool {
 }
 
 pub fn register() {
-    physblock::api::bodies::on_tick(|host, _| tick(host));
+    physblock::api::bodies::on_tick(|host, b| {
+        tick(host);
+        glued(host, b.level);
+    });
+}
+
+/// Кому «Not Gonna Sugarcoat It» уже выдано с запуска игры.
+static GLUED: Mutex<Vec<PlayerRef>> = Mutex::new(Vec::new());
+
+/// physblock засчитывает использование клея ровно тогда, когда область склеена.
+fn glued(host: &mut dyn ServerHost, level: mod_api::LevelRef) {
+    if level.game_time(&*host).is_none_or(|t| t % 20 != 0) {
+        return;
+    }
+    for p in level.online_players(&*host).unwrap_or_default() {
+        if lock(&GLUED).contains(&p) || p.stat(&*host, mod_api::StatType::Used, GLUE).unwrap_or(0) <= 0 {
+            continue;
+        }
+        crate::sky::give(host, p, "not_gonna_sugarcoat_it");
+        lock(&GLUED).push(p);
+    }
 }
 
 /// Щелчок на сервере; ничего не отменяет.

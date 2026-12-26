@@ -12,7 +12,7 @@ use crate::{diagram_ui, nameplate, sky};
 use mod_api::*;
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::contraptions::BlockRules;
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::{State, opposite, replaceable};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};

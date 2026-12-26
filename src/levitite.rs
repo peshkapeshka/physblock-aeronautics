@@ -7,7 +7,7 @@ use mod_api::{
     AttachmentCodec, AttachmentType, BlockAndTintGetter, BlockPart, BlockUpdateFlags, Compound, Direction, FaceSpritePicker, Holder, Host,
     LevelRef, LivingRef, LoopContext, ParticleKey, ParticleOptions, PickedFace, Registrar, ServerHost, SoundSource, SpritePick, Tag,
 };
-use physblock::api::materials::{self, Floating, Material};
+use crate::materials::{self, Floating, Material};
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock};
 

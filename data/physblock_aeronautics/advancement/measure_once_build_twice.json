@@ -1,5 +1,5 @@
 {
-  "parent": "physblock_aeronautics:applied_kinematics",
+  "parent": "physblock_aeronautics:not_gonna_sugarcoat_it",
   "criteria": {
     "0": {
       "trigger": "minecraft:impossible"

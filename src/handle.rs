@@ -4,7 +4,7 @@
 
 use mod_api::{BlockPart, BlockState, ClientHost, NeighbourUpdate, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, ToServer};
 use physblock::api::bodies::{self, Bodies, TICK};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::contraptions::BlockRules;
 use physblock::api::{State, hold, opposite};
 use std::collections::HashMap;

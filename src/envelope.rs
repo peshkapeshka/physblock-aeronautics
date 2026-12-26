@@ -3,7 +3,7 @@
 
 use crate::balloon::Pos;
 use mod_api::{BlockPart, BlockUpdateFlags, InteractionResult, LevelRandomHost, LevelRef, LevelSide, Registrar, ServerHost, SoundSource};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::State;
 use physblock::api::prelude::*;
 use std::collections::{HashSet, VecDeque};

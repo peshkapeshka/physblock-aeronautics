@@ -9,7 +9,7 @@ use mod_api::{
 };
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::links::{self, Source};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::{State, clipboard, draw};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};

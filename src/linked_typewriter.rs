@@ -10,7 +10,7 @@ use mod_api::{
     LivingRef, NeighbourUpdate, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, SoundPlay, SoundSource, StateForPlacementEvent, Tag, Text, ToServer,
 };
 use physblock::api::bodies::{self, Bodies};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::{State, clipboard, display, draw, links, opposite, wrench};
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};

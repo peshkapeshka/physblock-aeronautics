@@ -5,7 +5,7 @@
 use mod_api::*;
 use physblock::api::bodies::{self, Bodies, TICK};
 use physblock::api::contraptions::BlockRules;
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::{State, clicks, opposite, replaceable, wrench};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};

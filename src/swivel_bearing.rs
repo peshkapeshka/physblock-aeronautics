@@ -10,7 +10,7 @@ use mod_api::{
 use std::sync::OnceLock;
 use physblock::api::bearings::{self, Grip, Swivel};
 use physblock::api::kinetics::{self, KineticBlock, Part, Shape};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::values::Modes;
 use physblock::api::{State, goggles, opposite};
 

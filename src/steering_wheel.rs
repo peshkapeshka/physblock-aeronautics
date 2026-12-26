@@ -9,7 +9,7 @@ use mod_api::{
 };
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::kinetics::{self, KineticBlock, Shape};
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::values::Amount;
 use physblock::api::{State, clicks, draw, goggles, hold, opposite};
 use std::collections::HashMap;

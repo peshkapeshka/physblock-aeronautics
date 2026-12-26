@@ -46,6 +46,8 @@
 * `src/plunger.rs`, `src/plunger_client.rs`, `src/goals.rs` — `PlungerLauncherItem`, `PlungerLauncherItemRenderer`, `LaunchedPlungerEntity`, `LaunchedPlungerEntityRenderer`, `LaunchedPlungerServerHandler`, `SimAdvancements` Create Simulated; `BacktankUtil`, `ShootableGadgetItemMethods`, `ShootableGadgetRenderHandler` Create.
 * `src/{diagram,diagram_ui,diagram_view,forces}.rs`, `tools/gen_diagram.py` — схема конструкции: лист на стене, её
   окно, рисунок постройки, стрелки и виды сил (`DiagramEntity`, `DiagramScreen`, `DiagramStickyNote`, `ForceGroups`).
+* `src/tips.rs` — `ItemDescription`, `KineticStats`, `TooltipHelper` Create; `KineticStatsMixin`, `BlockPropertiesTooltip` Create Simulated.
+* `src/end_sea.rs` — `EndSeaPhysics` Create Simulated.
 * `data/` — рецепты, теги и добыча тех же модов.
 
 MIT License

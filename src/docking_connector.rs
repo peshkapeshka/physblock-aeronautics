@@ -14,7 +14,8 @@ use mod_api::{
 };
 use physblock::api::bodies::{self, Bodies, TICK};
 use physblock::api::contraptions::BlockRules;
-use physblock::api::{State, display, draw, materials, opposite};
+use crate::materials;
+use physblock::api::{State, display, draw, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard};
 

@@ -5,7 +5,7 @@ use crate::envelope::COLORS;
 use crate::gearshift::gaze;
 use mod_api::{BlockPart, BlockState, BlockUpdateFlags, CloneItemStackEvent, Direction, Host, Identifier, InteractionResult, ItemStack, LevelRandomHost, LevelRef, LevelSide, Registrar, ServerHost, SoundSource};
 use physblock::api::contraptions::BlockRules;
-use physblock::api::materials::{self, Material};
+use crate::materials::{self, Material};
 use physblock::api::sails::{self, Sail};
 use physblock::api::{State, clicks, wrench};
 use std::collections::{HashSet, VecDeque};

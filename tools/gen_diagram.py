@@ -89,9 +89,8 @@ recipe = read(f"data/simulated/recipe/{NAME}.json")
 recipe["ingredients"] = [v["item"] for v in recipe["ingredients"]]
 put(f"data/{ID}/recipe/{NAME}.json", recipe)
 
-# Предшественника (медовый клей) держит physblock, поэтому ветка растёт от общего предка.
 goal = read("data/simulated/advancement/measure_once_build_twice.json")
-goal["parent"] = f"{ID}:applied_kinematics"
+goal["parent"] = f"{ID}:not_gonna_sugarcoat_it"
 goal["criteria"]["0"] = {"trigger": "minecraft:impossible"}
 put(f"data/{ID}/advancement/measure_once_build_twice.json", goal)
 
