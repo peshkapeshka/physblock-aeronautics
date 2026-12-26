@@ -198,7 +198,7 @@ pub fn edit(host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabConten
     if e.tab.to_string() != "minecraft:search" {
         return;
     }
-    let hidden = COLORS.iter().map(|c| format!("{c}_envelope_encased_shaft")).chain(["incomplete_gyroscopic_mechanism".to_owned()]);
+    let hidden = COLORS.iter().map(|c| format!("{c}_envelope_encased_shaft")).chain(["incomplete_gyroscopic_mechanism".to_owned(), "incomplete_engine_assembly".to_owned()]);
     for name in hidden {
         let id = Identifier::parse(&format!("physblock_aeronautics:{name}")).ok();
         if let Some(stack) = id.and_then(|id| host.item_key(&id)).and_then(|k| ItemStack::new(k, 1)) {

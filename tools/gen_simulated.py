@@ -8,7 +8,7 @@ spec.loader.exec_module(base)
 ID, put, own, recipe, turned = base.ID, base.put, base.own, base.recipe, base.turned
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources"
 # Достижения перенесённых блоков; корень зовётся иначе: `root` занят Aeronautics.
-ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip")
+ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now")
 FACES = ("down", "up", "north", "south", "west", "east")
 
 def block(name, value, item, craft=True):
@@ -192,6 +192,26 @@ put(f"data/{ID}/recipe/handle_undye.json", recipe(own(json.loads((sim / "data/si
 put(f"data/{ID}/tags/block/handles.json", {"values": [f"{ID}:{n}" for n in HANDLES]})
 put(f"data/{ID}/tags/item/handle_variants.json", {"values": [f"{ID}:{n}" for n in HANDLES if n != "iron_handle"]})
 
+ENGINES = [f"{c}_portable_engine" for c in base.COLORS]
+QUARTERS = ("north", "south", "west", "east")
+quarters = {"north": 0, "east": 1, "south": 2, "west": 3}
+for name in ENGINES:
+    block(name, {
+        "template": "minecraft:stone", "properties": {"occludes": False, "sounds": "minecraft:netherite_block"},
+        "state_properties": {"facing": {"type": "enum", "values": list(QUARTERS)}, "lit": SWITCH, "reversed": SWITCH},
+        "state_light": {"properties": ["lit"], "values": {"false": 0, "true": 6}},
+        "shapes": {"properties": ["facing"], "values": {f: [around((0, 0, 0, 16, 4, 16), n), around((3, 2, 1, 13, 14, 15), n)] for f, n in quarters.items()}},
+    }, f"simulated:item/{name}", craft=name == "red_portable_engine")
+put(f"data/{ID}/tags/item/portable_engines.json", {"values": [f"{ID}:{n}" for n in ENGINES]})
+# В оригинале это особый рецепт: любой двигатель и краска.
+for c in base.COLORS:
+    put(f"data/{ID}/recipe/crafting/{c}_portable_engine_dyeing.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "group": "portable_engine_dyeing",
+        "ingredients": [f"#{ID}:portable_engines", f"#c:dyes/{c}"], "result": {"id": f"{ID}:{c}_portable_engine", "count": 1}})
+for name in ("engine_assembly", "incomplete_engine_assembly"):
+    put(f"data/{ID}/horizon/item/{name}.json", {"template": "minecraft:paper", "components": {"minecraft:item_name": {"translate": f"item.simulated.{name}"}}})
+    put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"simulated:item/{name}"}})
+put(f"data/{ID}/recipe/sequenced_assembly/engine_assembly.json", own(json.loads((sim / "data/simulated/recipe/sequenced_assembly/engine_assembly.json").read_text())))
+
 # Симметричные паруса: форма — плита 4/16 поперёк оси.
 SAILS = [f"{c}_symmetric_sail" for c in base.COLORS]
 flat = (0, 6, 0, 16, 10, 16)
@@ -216,7 +236,7 @@ put(f"data/{ID}/tags/block/symmetric_sails.json", {"values": [f"{ID}:{n}" for n 
 for tool in ("axe", "pickaxe"):
     path = f"data/minecraft/tags/block/mineable/{tool}.json"
     value = json.loads((base.root / path).read_text())
-    value["values"] = sorted(set(value["values"]) | {f"{ID}:velocity_sensor", f"{ID}:altitude_sensor", f"{ID}:gimbal_sensor", f"{ID}:laser_pointer", f"{ID}:laser_sensor", f"{ID}:optical_sensor", f"{ID}:directional_gearshift", f"{ID}:analog_transmission", f"{ID}:throttle_lever", f"{ID}:navigation_table", f"{ID}:steering_wheel", f"{ID}:torsion_spring", f"{ID}:directional_linked_receiver", f"{ID}:modulating_linked_receiver"} | ({f"{ID}:swivel_bearing", f"{ID}:swivel_bearing_link_block", f"{ID}:redstone_magnet"} | {f"{ID}:{n}" for n in HANDLES} if tool == "pickaxe" else set()) | ({f"{ID}:{n}" for n in SAILS} if tool == "axe" else set()))
+    value["values"] = sorted(set(value["values"]) | {f"{ID}:velocity_sensor", f"{ID}:altitude_sensor", f"{ID}:gimbal_sensor", f"{ID}:laser_pointer", f"{ID}:laser_sensor", f"{ID}:optical_sensor", f"{ID}:directional_gearshift", f"{ID}:analog_transmission", f"{ID}:throttle_lever", f"{ID}:navigation_table", f"{ID}:steering_wheel", f"{ID}:torsion_spring", f"{ID}:directional_linked_receiver", f"{ID}:modulating_linked_receiver"} | ({f"{ID}:swivel_bearing", f"{ID}:swivel_bearing_link_block", f"{ID}:redstone_magnet"} | {f"{ID}:{n}" for n in HANDLES + ENGINES} if tool == "pickaxe" else set()) | ({f"{ID}:{n}" for n in SAILS} if tool == "axe" else set()))
     put(path, value)
 
 for name in ADVANCEMENTS:

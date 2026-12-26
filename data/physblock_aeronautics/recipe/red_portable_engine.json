@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:blast_furnace",
+    "E": "physblock_aeronautics:engine_assembly",
+    "G": "#c:plates/iron"
+  },
+  "pattern": [
+    "G",
+    "E",
+    "B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:red_portable_engine"
+  }
+}

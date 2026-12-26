@@ -24,6 +24,7 @@ mod link_receivers;
 mod torsion_spring;
 mod magnet;
 mod handle;
+mod portable_engine;
 mod swivel_bearing;
 pub mod tab;
 mod sails;
@@ -63,6 +64,7 @@ impl Hooks for Mod {
         link_receivers::register(r);
         magnet::register(r);
         handle::register(r);
+        portable_engine::register(r);
     }
 
     fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
@@ -229,6 +231,7 @@ impl Hooks for Mod {
         link_receivers::unload(e.dimension);
         magnet::unload(e.dimension);
         handle::unload(e.dimension);
+        portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);
     }
 

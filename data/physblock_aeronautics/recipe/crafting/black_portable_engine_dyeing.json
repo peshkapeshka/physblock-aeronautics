@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "portable_engine_dyeing",
+  "ingredients": [
+    "#physblock_aeronautics:portable_engines",
+    "#c:dyes/black"
+  ],
+  "result": {
+    "id": "physblock_aeronautics:black_portable_engine",
+    "count": 1
+  }
+}

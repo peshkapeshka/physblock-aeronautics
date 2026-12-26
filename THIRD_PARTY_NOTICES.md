@@ -20,6 +20,7 @@
 * `src/torsion_spring.rs` — `TorsionSpringBlock`, `TorsionSpringBlockEntity`, `TorsionSpringRenderer`.
 * `src/link_receivers.rs` — `AbstractLinkedReceiverBlockEntity`, `DirectionalLinkedReceiver*`, `ModulatingLinkedReceiver*`, `ModulatingLinkVisual`, `ConfigureModulatingLinkedRecieverPacket`.
 * `src/magnet.rs` — `RedstoneMagnetBlock`, `RedstoneMagnetBlockEntity`, `MagnetPair`, `MagnetMap`, `MagnetFieldParticle`.
+* `src/portable_engine.rs` — `PortableEngineBlock`, `PortableEngineBlockEntity`, `PortableEngineRenderer`, `PortableEngineDisplaySource`.
 * `src/handle.rs` — `HandleBlock`, `HandleBlockEntity`, `ClientHandleHandler`, `UpdatePlayerUsingHandlePacket`.
 * `src/swivel_bearing.rs` — `SwivelBearingBlock`, `SwivelBearingBlockEntity`, `SwivelBearingRenderer`, `SwivelBearingPlateBlock`, `SwivelBearingPlateBlockEntity`.
 * `src/throttle_lever.rs` — `ThrottleLeverBlock`, `ThrottleLeverBlockEntity`, `ThrottleLeverHandler`, `ThrottleLeverRenderer`, `ThrottleLeverClientGripHandler`, `ThrottleLeverSignalPacket`.

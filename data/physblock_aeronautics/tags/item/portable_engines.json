@@ -1,0 +1,20 @@
+{
+  "values": [
+    "physblock_aeronautics:white_portable_engine",
+    "physblock_aeronautics:orange_portable_engine",
+    "physblock_aeronautics:magenta_portable_engine",
+    "physblock_aeronautics:light_blue_portable_engine",
+    "physblock_aeronautics:yellow_portable_engine",
+    "physblock_aeronautics:lime_portable_engine",
+    "physblock_aeronautics:pink_portable_engine",
+    "physblock_aeronautics:gray_portable_engine",
+    "physblock_aeronautics:light_gray_portable_engine",
+    "physblock_aeronautics:cyan_portable_engine",
+    "physblock_aeronautics:purple_portable_engine",
+    "physblock_aeronautics:blue_portable_engine",
+    "physblock_aeronautics:brown_portable_engine",
+    "physblock_aeronautics:green_portable_engine",
+    "physblock_aeronautics:red_portable_engine",
+    "physblock_aeronautics:black_portable_engine"
+  ]
+}
