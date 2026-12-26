@@ -1044,10 +1044,6 @@ def known(id):
     return any((r / 'data' / ns / 'horizon' / k / f'{path}.json').exists() for r in (ROOT, PHYS) for k in ('block', 'item'))
 
 
-# Жидкости аддонов physblock в сценах не рисует (запрос 23): пока раствор показан водой.
-BLEND = 'minecraft:water'
-
-
 def tidy(scene):
     """Последняя правка под physblock: имена состояний, крошка по клеткам, не больше 512 частиц за тик."""
     steps, burst = [], []
@@ -1060,7 +1056,7 @@ def tidy(scene):
 
     for o in scene['steps']:
         if 'state' in o:
-            st = o['state'].replace('horizontal_facing=', 'facing=').replace(f'{MOD}:levitite_blend', BLEND)
+            st = o['state'].replace('horizontal_facing=', 'facing=')
             if st.startswith('create:white_sail['): st = re.sub(r',?rotation=\d+', '', st)
             o['state'] = st
         if o['do'] == 'wait': settle()

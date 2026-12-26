@@ -17,6 +17,7 @@ const GROUND_DRAG: f64 = 0.6 * 0.91;
 
 pub fn register() {
     fluids::world(BLEND, Fluid::new("aeronautics:fluid/levitite_blend_still")
+        .flow("aeronautics:fluid/levitite_blend_flow")
         .fog(0x103E44, || 96.0 / 32.0 * fluids::chocolate_transparency())
         .rock("minecraft:calcite")
         .backwards());

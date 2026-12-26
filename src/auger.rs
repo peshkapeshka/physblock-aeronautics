@@ -10,6 +10,7 @@ use mod_api::{
     LevelRef, LevelTicksHost, LivingRef, ModContainer, Registrar, ResourceHandler, ServerHost, SoundSource, StateForPlacementEvent, Tag, Transaction, UpdateShapeEvent, UseItemOnEvent,
 };
 use physblock::api::bodies::{self, Bodies};
+use physblock::api::contraptions::BlockRules;
 use physblock::api::kinetics::{self, Cog, KineticBlock, Part as Detail, Shape};
 use physblock::api::wrench::{self, WrenchUse};
 use physblock::api::{Axis, State, clicks, display, draw, goggles, storage};
@@ -458,6 +459,7 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
 
 pub fn register(r: &mut dyn Registrar) {
     for id in [SHAFT, COG] {
+        BlockRules::new().girder().register(id);
         let mut block = KineticBlock::new(id).shape(|s| Shape::through(axis_of(s))).stress_impact(0.5);
         if id == COG {
             block = block.cog(Cog::Small).part(Detail::along_axis(GEAR).cog_phase()).hide_shafts();

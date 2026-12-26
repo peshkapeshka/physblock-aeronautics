@@ -180,7 +180,8 @@ put(f"data/{ID}/horizon/item/aviators_goggles.json", {"template": "minecraft:lea
     "minecraft:equippable": {"slot": "head", "equip_sound": "minecraft:item.armor.equip_leather",
         # Самой модели нет: её рисует physblock. Но без имени игра рисует над головой значок предмета.
         "asset_id": f"{ID}:aviators_goggles"}}})
-put("assets/minecraft/atlases/blocks.json", {"sources": [{"type": "minecraft:single", "resource": "aeronautics:models/armor/aviators_goggles_layer_1"}]})
+put("assets/minecraft/atlases/blocks.json", {"sources": [{"type": "minecraft:single", "resource": f"aeronautics:{t}"}
+    for t in ("models/armor/aviators_goggles_layer_1", "fluid/levitite_blend_still", "fluid/levitite_blend_flow")]})
 put(f"data/{ID}/horizon/item/music_disc_cloud_skipper.json", {"template": "minecraft:music_disc_cat", "max_stack_size": 1, "rarity": "rare",
     "components": name("music_disc_cloud_skipper") | {"minecraft:jukebox_playable": f"{ID}:cloud_skipper"}})
 for n in ("aviators_goggles", "music_disc_cloud_skipper"):

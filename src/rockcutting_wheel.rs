@@ -10,7 +10,7 @@ use mod_api::{
     BlockUpdateFlags, ClientHost, Compound, Direction, Host, Registrar, ServerHost, Tag,
 };
 use physblock::api::contraptions::{self, Actor, ActorContext, BlockRules};
-use physblock::api::{Axis, State, draw, wrench};
+use physblock::api::{Axis, State, draw, wheels, wrench};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
@@ -42,7 +42,8 @@ pub fn register(r: &mut dyn Registrar) {
     BlockRules::new().attached_to(|s, side| s.facing() != Some(side)).supports(|s, side| s.facing() != Some(side)).register(ID);
     contraptions::actor(ID, Cutter);
     materials::set(ID, Material::weight(4.0));
-    draw::load_model(WHEEL);
+    // `TireLike.ROCKCUTTING_WHEEL`: ещё и шина.
+    wheels::tire(ID, 0.8, WHEEL);
     wrench::allow(ID);
     // Ключом по лицу — повернуть само колесо.
     wrench::on_use(ID, |host, u| {

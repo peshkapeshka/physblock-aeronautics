@@ -3,6 +3,14 @@
     {
       "type": "minecraft:single",
       "resource": "aeronautics:models/armor/aviators_goggles_layer_1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "aeronautics:fluid/levitite_blend_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "aeronautics:fluid/levitite_blend_flow"
     }
   ]
 }

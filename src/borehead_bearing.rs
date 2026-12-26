@@ -203,6 +203,7 @@ pub fn register(r: &mut dyn Registrar) {
         .register(r);
     let _ = r.block_entity_part(&kind, Part);
     bearings::register(ID, 0, rotate);
+    bearings::idle_actors(ID);
     goggles::hover(ID, tooltip);
     wrench::on_use(ID, wrenched);
     draw::load_model(TOP);
