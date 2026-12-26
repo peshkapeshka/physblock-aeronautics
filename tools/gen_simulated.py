@@ -219,6 +219,12 @@ block("spring", {
         f"{f},{size}": [turned((k, 0, k, 16 - k, 4, 16 - k), f)] for f in FACES for size, k in (("small", 5), ("medium", 4), ("large", 3))}},
 }, "simulated:item/spring")
 
+block("merging_glue", {
+    "template": "minecraft:slime_block", "properties": {"occludes": False, "sounds": "minecraft:slime_block", "friction": 0.8, "hardness": 0.0},
+    "state_properties": {"facing": AIM}, "shapes": {"properties": ["facing"], "values": {f: [turned((0, 0, 0, 16, 1, 16), f)] for f in FACES}},
+    "collision_shapes": {"properties": ["facing"], "values": {f: [] for f in FACES}},
+}, "simulated:block/merging_glue/block", craft=False)
+
 PLATES = [f"{c}_nameplate" for c in base.COLORS]
 for name in PLATES:
     block(name, {

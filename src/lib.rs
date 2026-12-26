@@ -19,6 +19,7 @@ mod propeller_bearing;
 mod sky;
 mod slowdown;
 mod spring;
+mod merging_glue;
 mod nameplate;
 mod smart_propeller;
 mod steering_wheel;
@@ -68,6 +69,7 @@ impl Hooks for Mod {
         handle::register(r);
         portable_engine::register(r);
         spring::register(r);
+        merging_glue::register(r);
         nameplate::register(r);
     }
 
@@ -88,6 +90,7 @@ impl Hooks for Mod {
         link_receivers::client_tick(host);
         handle::client_tick(host);
         spring::client_tick(host);
+        merging_glue::client_tick(host);
         nameplate::client_tick(host);
     }
 
@@ -111,6 +114,7 @@ impl Hooks for Mod {
     fn submit_custom_geometry(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
         lasers::render(e);
         spring::render(e, e.view.partial_tick);
+        merging_glue::render(e, e.view.partial_tick);
     }
 
     fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
@@ -243,6 +247,7 @@ impl Hooks for Mod {
         link_receivers::unload(e.dimension);
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
+        merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);

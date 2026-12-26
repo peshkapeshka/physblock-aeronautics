@@ -14,9 +14,9 @@ const ID: &str = "physblock_aeronautics:spring";
 const LONGEST: f64 = 9.0;
 /// Секунд сверх предела растяжения до обрыва.
 const SNAP_TIME: f64 = 0.75;
-const RED: u32 = 0xFF_7171;
-const LIME: u32 = 0x9E_DE73;
-const SIDES: [Direction; 6] = [Direction::Down, Direction::Up, Direction::North, Direction::South, Direction::West, Direction::East];
+pub(crate) const RED: u32 = 0xFF_7171;
+pub(crate) const LIME: u32 = 0x9E_DE73;
+pub(crate) const SIDES: [Direction; 6] = [Direction::Down, Direction::Up, Direction::North, Direction::South, Direction::West, Direction::East];
 
 type Pos = [i32; 3];
 type V = [f64; 3];
@@ -65,15 +65,15 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn step(d: Direction) -> Pos {
+pub(crate) fn step(d: Direction) -> Pos {
     crate::link_receivers::normal(d)
 }
 
-fn side_of(face: Pos) -> Option<Direction> {
+pub(crate) fn side_of(face: Pos) -> Option<Direction> {
     SIDES.into_iter().find(|d| step(*d) == face)
 }
 
-fn face_of(d: Direction) -> BlockFace {
+pub(crate) fn face_of(d: Direction) -> BlockFace {
     match d {
         Direction::Down => BlockFace::Down,
         Direction::Up => BlockFace::Up,
@@ -84,20 +84,20 @@ fn face_of(d: Direction) -> BlockFace {
     }
 }
 
-fn next(p: Pos, d: Direction) -> Pos {
+pub(crate) fn next(p: Pos, d: Direction) -> Pos {
     let n = step(d);
     [0, 1, 2].map(|i| p[i] + n[i])
 }
 
-fn middle(p: Pos) -> V {
+pub(crate) fn middle(p: Pos) -> V {
     p.map(|v| f64::from(v) + 0.5)
 }
 
-fn add(a: V, b: V, k: f64) -> V {
+pub(crate) fn add(a: V, b: V, k: f64) -> V {
     [0, 1, 2].map(|i| a[i] + b[i] * k)
 }
 
-fn sub(a: V, b: V) -> V {
+pub(crate) fn sub(a: V, b: V) -> V {
     add(a, b, -1.0)
 }
 
@@ -114,7 +114,7 @@ fn unit(a: V) -> V {
     if l > 1e-9 { a.map(|v| v / l) } else { a }
 }
 
-fn distance(a: V, b: V) -> f64 {
+pub(crate) fn distance(a: V, b: V) -> f64 {
     dot(sub(a, b), sub(a, b)).sqrt()
 }
 
@@ -505,16 +505,22 @@ fn curve(to: V, na: V, nb: V, sides: [V; 2], facing: Direction) -> Vec<(V, V, V)
     out
 }
 
+/// Оси клетки на экране: у постройки они повёрнуты вместе с ней.
+pub(crate) fn frame(p: Pos, partial: f32) -> [V; 3] {
+    let c = middle(p);
+    let zero = bodies::shown_frame(c, partial);
+    [0, 1, 2].map(|i| sub(bodies::shown_frame([0, 1, 2].map(|k| c[k] + if k == i { 0.25 } else { 0.0 }), partial), zero).map(|v| v * 4.0))
+}
+
+pub(crate) fn index(d: Direction) -> i32 {
+    SIDES.iter().position(|s| *s == d).unwrap_or(0) as i32
+}
+
 fn draw(d: &mut dyn BlockEntityDrawContext, pos: Pos, s: &Spring, own: State<'_>, other: State<'_>) {
     let (Some(fa), Some(fb)) = (own.facing(), other.facing()) else { return };
     let partial = d.partial();
     // Оси своей и чужой постройки в мире.
-    let frame = |p: Pos| {
-        let c = middle(p);
-        let zero = bodies::shown_frame(c, partial);
-        [0, 1, 2].map(|i| sub(bodies::shown_frame([0, 1, 2].map(|k| c[k] + if k == i { 0.25 } else { 0.0 }), partial), zero).map(|v| v * 4.0))
-    };
-    let (mine, theirs) = (frame(pos), frame(s.partner));
+    let (mine, theirs) = (frame(pos, partial), frame(s.partner, partial));
     let inward = |v: V| [0, 1, 2].map(|i| dot(v, mine[i]));
     let turned = |v: V| inward(add(add(theirs[0].map(|x| x * v[0]), theirs[1], v[1]), theirs[2], v[2]));
     let (start, end) = (root(pos, fa), root(s.partner, fb));
@@ -603,7 +609,8 @@ fn pieces(from: f64, till: f64) -> Vec<(f64, f64)> {
 fn problem(host: &dyn ClientHost, support: Pos, face: Direction) -> Option<&'static str> {
     let level = host.local_player()?.entity().level(host)?;
     let cell = next(support, face);
-    let free = level.block_state(host, cell).and_then(|s| host.block_state_string(s)).is_some_and(|s| replaceable(State::new(&s).id()));
+    // Соседний чанк участка клиенту не присылают: занято ли там, решит сервер.
+    let free = level.block_state(host, cell).and_then(|s| host.block_state_string(s)).is_none_or(|s| replaceable(State::new(&s).id()));
     if !free {
         return Some("block_exists");
     }
@@ -653,7 +660,6 @@ impl ItemPart for SpringItem {
             return Some(InteractionResult::Fail);
         }
         *lock(&LINK) = None;
-        let index = |d: Direction| SIDES.iter().position(|s| *s == d).unwrap_or(0) as i32;
         let ([ax, ay, az], [bx, by, bz]) = (first.0, e.pos);
         lock(&OUTBOX).push(Place { ax, ay, az, bx, by, bz, face_a: index(first.1), face_b: index(face), off_hand: matches!(e.hand, Hand::Off) });
         Some(InteractionResult::Success)
@@ -704,7 +710,7 @@ pub fn client_tick(host: &mut dyn ClientHost) {
     }
 }
 
-fn aimed(host: &dyn ClientHost) -> Option<(Pos, Direction)> {
+pub(crate) fn aimed(host: &dyn ClientHost) -> Option<(Pos, Direction)> {
     let player = host.local_player()?;
     let e = player.entity();
     let (eye, look) = (e.eye_position(host)?, e.view_vector(host)?);
@@ -723,7 +729,7 @@ pub fn render(e: &mut SubmitCustomGeometryEvent<'_>, partial: f32) {
         let cell = middle(support);
         // Точка за гранью — уже чужая клетка: рамку ведут оси блока-опоры.
         let zero = bodies::shown_frame(cell, partial);
-        let axes = [0, 1, 2].map(|i| sub(bodies::shown_frame([0, 1, 2].map(|k| cell[k] + if k == i { 0.25 } else { 0.0 }), partial), zero).map(|v| v * 4.0));
+        let axes = frame(support, partial);
         let at = |p: V| (0..3).fold(zero, |sum, i| add(sum, axes[i], p[i] - cell[i]));
         let corner = |bits: usize| at([0, 1, 2].map(|i| c[i] + if bits >> i & 1 == 1 { 0.2 } else { -0.2 }));
         for bits in 0..8 {
