@@ -50,6 +50,7 @@ mod pack_test;
 mod plunger;
 mod plunger_client;
 mod portable_engine;
+mod support;
 mod swivel_bearing;
 pub mod tab;
 mod sails;

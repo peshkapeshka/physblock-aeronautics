@@ -140,3 +140,16 @@ fn blocks_take_nothing_important_from_the_template() {
         }
     }
 }
+
+/// Вся регистрация мода так, как её проводит игра. Отказ здесь (блок отмечен дважды, чужое имя, два
+/// одинаковых пакета) в игре не пустил бы мод совсем.
+#[test]
+fn game_accepts_the_registration() {
+    use mod_api::__private as inner;
+    inner::initialize().unwrap();
+    let mods = [mod_api::ModEntry::new("physblock_aeronautics", Box::new(crate::Mod))];
+    let schema = inner::RuleSchema { category: &|_| true, position: &|_| None, rule_count: 0 };
+    if let Err(refused) = inner::install_parts(&mods, &schema, |_| true) {
+        panic!("игра отказала:\n{}", refused.join("\n"));
+    }
+}

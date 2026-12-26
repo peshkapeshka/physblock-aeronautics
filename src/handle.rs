@@ -219,15 +219,13 @@ impl BlockPart for Part {
         crate::velocity_sensor::placement(level, e)
     }
 
+    fn can_survive(&self, level: &dyn mod_api::LevelHost, e: &mut mod_api::CanSurviveEvent) -> Option<bool> {
+        crate::support::touches(level, e)
+    }
+
     /// Без опоры ручка отваливается.
     fn update_shape(&self, level: &mut dyn mod_api::LevelTicksHost, e: &mut mod_api::UpdateShapeEvent) -> Option<BlockState> {
-        let text = level.state_string(e.state)?;
-        if State::new(&text).facing() != Some(physblock::api::opposite(e.direction)) {
-            return None;
-        }
-        let other = level.state_string(e.neighbour)?;
-        let gone = matches!(State::new(&other).id(), "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air" | "minecraft:water" | "minecraft:lava");
-        if gone { level.block_state_id("minecraft:air") } else { None }
+        crate::support::falls(level, e, |level, p| level.collision_shape(p).map(|s| !s.is_empty()))
     }
 
     fn has_analog_output(&self, _: &dyn mod_api::LevelHost, e: &mut mod_api::HasAnalogOutputEvent) {

@@ -14,13 +14,26 @@ pub struct Material {
     pub friction: f64,
     pub restitution: f64,
     pub fragile: bool,
+    volume: f64,
     air_drag: f64,
     pub floating: Option<Floating>,
 }
 
 impl Material {
     pub fn weight(mass: f64) -> Self {
-        Self { mass, friction: 1.0, restitution: 0.0, fragile: false, air_drag: 0.0, floating: None }
+        Self { mass, friction: 1.0, restitution: 0.0, fragile: false, volume: 1.0, air_drag: 0.0, floating: None }
+    }
+
+    /// Объём для плавучести: полный блок 1.
+    pub fn volume(mut self, volume: f64) -> Self {
+        self.volume = volume;
+        self
+    }
+
+    /// Упругость при ударе тела: у слизи 0.5.
+    pub fn restitution(mut self, restitution: f64) -> Self {
+        self.restitution = restitution;
+        self
     }
 
     pub fn air_drag(mut self, drag: f64) -> Self {
@@ -38,7 +51,7 @@ static OWN: LazyLock<RwLock<HashMap<String, Material>>> = LazyLock::new(Default:
 
 /// Задать свойства блока: и physblock, и подсказке. Звать в `register`.
 pub fn set(block: &str, m: Material) {
-    let mut out = physblock::api::materials::Material::weight(m.mass).friction(m.friction).restitution(m.restitution).air_drag(m.air_drag);
+    let mut out = physblock::api::materials::Material::weight(m.mass).friction(m.friction).restitution(m.restitution).air_drag(m.air_drag).volume(m.volume);
     if let Some(f) = m.floating {
         out = out.floating(f);
     }

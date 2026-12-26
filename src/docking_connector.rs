@@ -146,9 +146,11 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_capability_before_game(&FLUIDS, &key, |_, at, _, be| Some(Box::new(Fluids { pos: at.pos, be: be? }) as Box<dyn ResourceHandler<FluidResource>>));
     let head = r.block_key(PAIRED);
     r.block_part(head, Paired);
-    BlockRules::new().immovable().register(PAIRED);
+    // В оригинале постройки Create его не берут (`create:non_movable`). Здесь брать можно: по тем же
+    // правилам physblock собирает и следящий подшипник, а под ним разъём нужен (запрос 25).
+    BlockRules::new().attached_to(|s, side| s.is("extended") && s.facing() == Some(side)).register(ID);
     materials::set(ID, materials::Material::weight(1.0));
-    materials::set(PAIRED, materials::Material::weight(0.5));
+    materials::set(PAIRED, materials::Material::weight(0.5).volume(0.5));
     for part in PARTS {
         draw::load_model(&model(part));
     }

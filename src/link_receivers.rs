@@ -8,9 +8,10 @@ use mod_api::{
     Host, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, SoundPlay, Tag, Text, ToServer,
 };
 use physblock::api::bodies::{self, Bodies};
+use physblock::api::contraptions::BlockRules;
 use physblock::api::links::{self, Source};
 use crate::materials::{self, Material};
-use physblock::api::{State, clipboard, draw};
+use physblock::api::{State, clipboard, draw, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
@@ -110,7 +111,11 @@ pub fn register(r: &mut dyn Registrar) {
     draw::load_model(PLATE);
     clipboard::settings(MODULATING, "LinkRange", &[MIN, MAX]);
     for id in [DIRECTIONAL, MODULATING] {
-        materials::set(id, Material::weight(0.25));
+        // Тонкие: вода держит их вчетверо слабее полного блока.
+        materials::set(id, Material::weight(0.25).volume(0.25));
+        BlockRules::new().brittle().attached_to(|s, side| s.facing().map(opposite) == Some(side)).register(id);
+        let key = r.block_key(id);
+        r.block_part(key, crate::support::Receiver);
     }
     let mut payloads = r.payload_handlers();
     let mut view = payloads.registrar("1");

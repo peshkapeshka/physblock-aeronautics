@@ -4,6 +4,7 @@
 //! `THIRD_PARTY_NOTICES.md`.
 
 use crate::borehead_bearing as head;
+use crate::materials::{self, Material};
 use mod_api::{
     BlockEntityClientTickEvent, BlockEntityClientTicksEvent, BlockEntityPart, BlockEntitySubmitEvent, BlockEntityTickEvent, BlockEntityTickReply, BlockEntityTicksEvent, BlockEntityUpdateTagEvent, BlockPart, BlockState,
     BlockUpdateFlags, ClientHost, Compound, Direction, Host, Registrar, ServerHost, Tag,
@@ -40,6 +41,7 @@ pub fn register(r: &mut dyn Registrar) {
     let _ = r.block_entity_part(&kind, Part);
     BlockRules::new().attached_to(|s, side| s.facing() != Some(side)).supports(|s, side| s.facing() != Some(side)).register(ID);
     contraptions::actor(ID, Cutter);
+    materials::set(ID, Material::weight(4.0));
     draw::load_model(WHEEL);
     wrench::allow(ID);
     // Ключом по лицу — повернуть само колесо.

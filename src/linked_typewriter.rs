@@ -428,8 +428,6 @@ pub fn unload(dim: &str) {
 pub fn register(r: &mut dyn Registrar) {
     let kind = r.block_entity_type(ID).blocks(&[ID]).build();
     let _ = r.block_entity_part(&kind, Part);
-    let block = r.block_key(ID);
-    r.block_part(block, Part);
     let item = r.item_key(ID);
     r.item_part(item, Item);
     materials::set(ID, Material::weight(1.0));

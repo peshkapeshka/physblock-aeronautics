@@ -136,7 +136,8 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(item, SpringItem);
     let _ = DUST.set(r.particle_key("minecraft:dust"));
     materials::set(ID, Material::weight(0.5));
-    BlockRules::new().brittle().immovable().attached_to(|s, side| s.facing().map(opposite) == Some(side)).register(ID);
+    // Без `immovable`, иначе следящий подшипник не поднимет постройку с пружиной (запрос 25).
+    BlockRules::new().brittle().attached_to(|s, side| s.facing().map(opposite) == Some(side)).register(ID);
     clicks::takes(ID, |_, item| item == ID);
     wrench::on_use(ID, |host, u| {
         let dim = u.level.dimension().id(&*host).map(|d| d.to_string()).unwrap_or_default();

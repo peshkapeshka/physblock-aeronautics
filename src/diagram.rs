@@ -400,8 +400,6 @@ pub fn unload(dim: &str) {
 pub fn register(r: &mut dyn Registrar) {
     let kind = r.block_entity_type(ID).blocks(&[ID]).build();
     let _ = r.block_entity_part(&kind, Part);
-    let block = r.block_key(ID);
-    r.block_part(block, Part);
     // У сущности оригинала веса нет.
     materials::set(ID, Material::weight(0.01));
     BlockRules::new().brittle().attached_to(|s, side| Sheet::read(s).is_some_and(|s| s.tied(side))).register(ID);

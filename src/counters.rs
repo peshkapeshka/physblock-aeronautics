@@ -81,6 +81,8 @@ pub fn register(r: &mut dyn Registrar) {
         let kind = r.block_entity_type(id).blocks(&[id]).build();
         let _ = r.block_entity_part(&kind, Part);
         wrench::allow(id);
+        // Лёгкие, как повторитель (`sable:diode`).
+        crate::materials::set(id, crate::materials::Material::weight(0.25).volume(0.25));
     }
     for m in [DIAL_OFF, DIAL_ON, COIL] {
         draw::load_model(m);
@@ -222,6 +224,12 @@ impl BlockPart for Part {
 
     fn can_survive(&self, level: &dyn mod_api::LevelHost, e: &mut mod_api::CanSurviveEvent) -> Option<bool> {
         level.face_sturdy([e.pos.x, e.pos.y - 1, e.pos.z], BlockFace::Up, SupportType::Rigid)
+    }
+
+    /// Как всякий диод, без опоры снизу выпадает.
+    fn update_shape(&self, level: &mut dyn mod_api::LevelTicksHost, e: &mut mod_api::UpdateShapeEvent) -> Option<BlockState> {
+        let held = e.direction != mod_api::Direction::Down || level.face_sturdy([e.pos.x, e.pos.y - 1, e.pos.z], BlockFace::Up, SupportType::Rigid) != Some(false);
+        if held { None } else { level.block_state_id("minecraft:air") }
     }
 
     fn is_signal_source(&self, _: &dyn mod_api::LevelHost, e: &mut mod_api::IsSignalSourceEvent) {

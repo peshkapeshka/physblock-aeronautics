@@ -26,10 +26,12 @@ pub fn register(r: &mut dyn Registrar) {
         physblock::api::encasing::shaft(&format!("physblock_aeronautics:{c}{PLAIN}"), &id, Some("physblock_aeronautics:white_envelope"));
         let shaft = r.block_key(&id);
         r.block_part(shaft, Shafted);
-        // Сверхлёгкие, а воздух их тормозит: 0.33 на блок.
+        // Сверхлёгкие и упругие, а воздух их тормозит: 0.33 на блок.
         for id in [format!("physblock_aeronautics:{c}{PLAIN}"), id] {
-            materials::set(&id, Material::weight(0.25).air_drag(AIR_DRAG));
+            materials::set(&id, Material::weight(0.25).restitution(0.5).air_drag(AIR_DRAG));
         }
+        // Шерсть тоже держит газ (`aeronautics:airtight`) и тормозит так же.
+        materials::set(&format!("minecraft:{c}_wool"), Material::weight(0.25).air_drag(AIR_DRAG));
     }
 }
 

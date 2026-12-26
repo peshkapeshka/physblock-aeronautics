@@ -293,6 +293,17 @@ impl BlockPart for Part {
         level.block_state_id(&State::new(&text).with("facing", crate::velocity_sensor::name(facing))).map(Some)
     }
 
+    /// Ставится на любой блок сзади или в ряд к такой же табличке.
+    fn can_survive(&self, level: &dyn LevelHost, e: &mut mod_api::CanSurviveEvent) -> Option<bool> {
+        let text = level.state_string(e.state)?;
+        let state = State::new(&text);
+        let (facing, at) = (state.facing()?, [e.pos.x, e.pos.y, e.pos.z]);
+        let other = |side| level.block_state(next(at, side)).and_then(|s| level.state_string(s));
+        let air = other(opposite(facing)).is_none_or(|s| matches!(State::new(&s).id(), "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air"));
+        let mate = |side| other(side).is_some_and(|s| State::new(&s).id() == state.id() && State::new(&s).facing() == Some(facing));
+        Some(!air || mate(clockwise(facing)) || mate(opposite(clockwise(facing))))
+    }
+
     fn use_item_on(&self, host: &mut dyn ServerHost, e: &mut UseItemOnEvent<'_>) -> Option<InteractionResult> {
         let c = e.click;
         let player = host.player(c.player)?;
