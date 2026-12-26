@@ -147,7 +147,17 @@ fn blocks_take_nothing_important_from_the_template() {
 fn game_accepts_the_registration() {
     use mod_api::__private as inner;
     inner::initialize().unwrap();
-    let mods = [mod_api::ModEntry::new("physblock_aeronautics", Box::new(crate::Mod))];
+    let mods = [
+        mod_api::ModEntry::new("physblock", physblock::hooks()),
+        mod_api::ModEntry::new("physblock_aeronautics", crate::hooks()),
+    ];
+    // Чужие пространства имён держит physblock, как в его horizon-mod.toml.
+    let package = |id: &str, more: &[&str]| {
+        let names = std::iter::once(id).chain(more.iter().copied()).map(str::to_owned).collect();
+        mod_api::PackageInfo::new(id.to_owned(), "1".to_owned(), mod_api::PackageKind::Code, mod_api::Side::Both, names, vec![])
+    };
+    let held = ["create", "simulated", "aeronautics", "offroad", "neoforge"];
+    inner::install_packages(&[package("physblock", &held), package("physblock_aeronautics", &[])], &[]);
     let schema = inner::RuleSchema { category: &|_| true, position: &|_| None, rule_count: 0 };
     if let Err(refused) = inner::install_parts(&mods, &schema, |_| true) {
         panic!("игра отказала:\n{}", refused.join("\n"));
