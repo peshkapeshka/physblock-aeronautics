@@ -17,10 +17,9 @@ def read(path):
     return json.loads((sim / path).read_text().replace(f'"simulated:{NAME}"', f'"{ID}:{NAME}"'))
 
 put(f"data/{ID}/horizon/item/{NAME}.json", {
-    "template": "minecraft:paper",
+    "template": "minecraft:paper", "max_stack_size": 1,
     "components": {
         "minecraft:item_name": {"translate": f"item.simulated.{NAME}"},
-        "minecraft:max_stack_size": 1,
         "minecraft:max_damage": 200,
         "minecraft:damage": 0,
         "minecraft:enchantable": {"value": 1},

@@ -11,11 +11,9 @@ def put(path, value):
     (root / path).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
 put(f"data/{ID}/horizon/item/{NAME}.json", {
-    "template": "minecraft:paper",
+    "template": "minecraft:paper", "max_stack_size": 1, "rarity": "epic",
     "components": {
         "minecraft:item_name": {"translate": f"item.simulated.{NAME}"},
-        "minecraft:max_stack_size": 1,
-        "minecraft:rarity": "epic",
     },
 })
 put(f"assets/{ID}/items/{NAME}.json", {"model": {

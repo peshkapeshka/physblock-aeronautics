@@ -30,7 +30,7 @@ def plate(facing):
 
 put(f"data/{ID}/horizon/block/{NAME}.json", {
     "template": "minecraft:white_wool",
-    "properties": {"hardness": 0.0, "explosion_resistance": 0.0, "sounds": "minecraft:oak_planks", "occludes": False, "push_reaction": "DESTROY"},
+    "properties": {"hardness": 0.0, "explosion_resistance": 0.0, "sounds": "minecraft:oak_planks", "occludes": False, "push_reaction": "POPPED"},
     "state_properties": {
         "facing": {"type": "enum", "values": list(SIDES), "default": "north"},
         "turn": {"type": "enum", "values": list(TURNS), "default": "north"},
