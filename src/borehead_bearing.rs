@@ -673,7 +673,8 @@ fn tooltip(host: &dyn ClientHost, target: &goggles::Target<'_>, tip: &mut goggle
         return;
     };
     tip.spans(0, vec![(tr(title), goggles::GOLD)]);
-    for line in text.split('\n') {
+    // В файле перевода перенос записан двумя знаками.
+    for line in text.replace("\\n", "\n").split('\n') {
         tip.wrapped(host, line);
     }
 }

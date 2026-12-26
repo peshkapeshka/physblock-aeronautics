@@ -134,8 +134,14 @@ wanted = {f"{c}_envelope" for c in COLORS} | {"adjustable_burner", "steam_vent",
 for f in gen.glob("recipe/**/*.json"):
     if f.stem in wanted or f.stem.startswith("deploying_envelope_") or f.stem == "envelope_washing":
         put(f"data/{ID}/recipe/{f.relative_to(gen / 'recipe')}", recipe(own(json.loads(f.read_text()))))
-put("data/minecraft/tags/block/mineable/axe.json", {"values": [f"{ID}:smart_propeller", f"{ID}:propeller_bearing", f"{ID}:gyroscopic_propeller_bearing"] + [f"{ID}:{c}_envelope{s}" for c in COLORS for s in ("", "_encased_shaft")]})
-put("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{ID}:adjustable_burner", f"{ID}:steam_vent", f"{ID}:smart_propeller", f"{ID}:propeller_bearing", f"{ID}:gyroscopic_propeller_bearing", f"{ID}:mounted_potato_cannon", f"{ID}:levitite", f"{ID}:pearlescent_levitite"]})
+def join(path, value):
+    """Общий файл: строки других генераторов остаются."""
+    file = root / path
+    old = json.loads(file.read_text()) if file.exists() else {}
+    put(path, {"values": sorted(set(old.get("values", [])) | set(value["values"]))} if "values" in value else dict(sorted((old | value).items())))
+
+join("data/minecraft/tags/block/mineable/axe.json", {"values": [f"{ID}:smart_propeller", f"{ID}:propeller_bearing", f"{ID}:gyroscopic_propeller_bearing"] + [f"{ID}:{c}_envelope{s}" for c in COLORS for s in ("", "_encased_shaft")]})
+join("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{ID}:adjustable_burner", f"{ID}:steam_vent", f"{ID}:smart_propeller", f"{ID}:propeller_bearing", f"{ID}:gyroscopic_propeller_bearing", f"{ID}:mounted_potato_cannon", f"{ID}:levitite", f"{ID}:pearlescent_levitite"]})
 
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources/data/simulated"
 for name in ("gyroscopic_mechanism", "incomplete_gyroscopic_mechanism"):
@@ -182,7 +188,7 @@ for n in ("aviators_goggles", "music_disc_cloud_skipper"):
     put(f"assets/{ID}/items/{n}.json", {"model": {"type": "minecraft:model", "model": f"aeronautics:item/{n}"}})
 put(f"data/{ID}/jukebox_song/cloud_skipper.json", json.loads((res / "jukebox_song/cloud_skipper.json").read_text()))
 # Подсказка пластинки берёт ключ по имени мода, а не из описания песни.
-put(f"assets/{ID}/lang/en_us.json", {f"jukebox_song.{ID}.cloud_skipper": "Starlotte - Cloud Skipper"})
+join(f"assets/{ID}/lang/en_us.json", {f"jukebox_song.{ID}.cloud_skipper": "Starlotte - Cloud Skipper"})
 put(f"data/{ID}/recipe/aviators_goggles.json", recipe(own(json.loads((gen / "recipe/aviators_goggles.json").read_text()))))
 for f in gen.glob("advancement/*.json"):
     a = json.loads(f.read_text())

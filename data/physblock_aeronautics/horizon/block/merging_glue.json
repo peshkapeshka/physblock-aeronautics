@@ -104,9 +104,5 @@
       "east": []
     }
   },
-  "components": {
-    "minecraft:item_name": {
-      "translate": "block.simulated.merging_glue"
-    }
-  }
+  "item": false
 }

@@ -614,7 +614,7 @@ mod tests {
     #[test]
     fn item_and_recipe_are_the_original_ones() {
         let item: Value = from_str(include_str!("../data/physblock_aeronautics/horizon/item/plunger_launcher.json")).unwrap();
-        assert_eq!((item["components"]["minecraft:max_damage"].as_i64(), item["components"]["minecraft:max_stack_size"].as_i64()), (Some(200), Some(1)));
+        assert_eq!((item["components"]["minecraft:max_damage"].as_i64(), item["max_stack_size"].as_i64()), (Some(200), Some(1)));
         let look: Value = from_str(include_str!("../assets/physblock_aeronautics/items/plunger_launcher.json")).unwrap();
         assert_eq!(look["model"]["model"]["type"], RENDERER);
         assert_eq!(look["model"]["base"], GUN);

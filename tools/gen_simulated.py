@@ -14,8 +14,9 @@ FACES = ("down", "up", "north", "south", "west", "east")
 def block(name, value, item, craft=True):
     """Состояния берут модели из jar; имя и рецепт — оригинала."""
     components = {"minecraft:item_name": {"translate": f"block.simulated.{name}"}}
-    put(f"data/{ID}/horizon/block/{name}.json", value | {"components": components})
-    put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:model", "model": item}})
+    put(f"data/{ID}/horizon/block/{name}.json", value | ({"components": components} if item else {}))
+    if item:
+        put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:model", "model": item}})
     states = json.loads((sim / f"assets/simulated/blockstates/{name}.json").read_text())
     if "variants" in states:
         states = {"variants": {",".join(p for p in k.split(",") if not p.startswith("waterlogged=")): v for k, v in states["variants"].items()}}
@@ -223,7 +224,8 @@ block("merging_glue", {
     "template": "minecraft:slime_block", "properties": {"occludes": False, "sounds": "minecraft:slime_block", "friction": 0.8, "hardness": 0.0},
     "state_properties": {"facing": AIM}, "shapes": {"properties": ["facing"], "values": {f: [turned((0, 0, 0, 16, 1, 16), f)] for f in FACES}},
     "collision_shapes": {"properties": ["facing"], "values": {f: [] for f in FACES}},
-}, "simulated:block/merging_glue/block", craft=False)
+    "item": False,
+}, None, craft=False)
 
 PLATES = [f"{c}_nameplate" for c in base.COLORS]
 for name in PLATES:

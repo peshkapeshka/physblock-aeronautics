@@ -841,8 +841,8 @@ mod tests {
     #[test]
     fn item_is_epic_and_uses_the_renderer() {
         let item: Value = from_str(include_str!("../data/physblock_aeronautics/horizon/item/creative_physics_staff.json")).unwrap();
-        assert_eq!(item["components"]["minecraft:rarity"], "epic");
-        assert_eq!(item["components"]["minecraft:max_stack_size"], 1);
+        assert_eq!(item["rarity"], "epic");
+        assert_eq!(item["max_stack_size"], 1);
         let look: Value = from_str(include_str!("../assets/physblock_aeronautics/items/creative_physics_staff.json")).unwrap();
         assert_eq!(look["model"]["model"]["type"], RENDERER);
         assert_eq!(look["model"]["base"], BASE);

@@ -28,7 +28,6 @@ static SECTIONS: [Section; 3] = [
         items: &[
             "simulated:physics_assembler",
             "physblock_aeronautics:swivel_bearing",
-            "physblock_aeronautics:merging_glue",
             "simulated:rope_winch",
             "simulated:rope_connector",
             "physblock_aeronautics:iron_handle",
