@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "physblock_aeronautics:contraption_diagram"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "physblock_aeronautics:contraption_diagram",
+        "state": {
+          "part": "s1"
+        }
+      }
+    }
+  ]
+}

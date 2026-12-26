@@ -16,7 +16,7 @@ const LEVITITE: &str = "physblock_aeronautics:levitite";
 const PEARL: &str = "physblock_aeronautics:pearlescent_levitite";
 
 /// `floating_materials/levitite.json`.
-const FLOATING: Floating = Floating {
+pub const FLOATING: Floating = Floating {
     prevent_self_lift: true,
     scale_with_pressure: false,
     scale_friction_with_gravity: true,
@@ -289,6 +289,10 @@ impl BlockPart for Block {
         e.sound.break_sound = "aeronautics:block.levitite.break".into();
         e.sound.place = "aeronautics:block.levitite.place".into();
     }
+}
+
+pub fn floats(id: &str) -> bool {
+    matches!(id, LEVITITE | PEARL)
 }
 
 pub fn register(r: &mut dyn Registrar) {

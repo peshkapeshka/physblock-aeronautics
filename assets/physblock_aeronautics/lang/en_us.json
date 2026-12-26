@@ -1,3 +1,10 @@
 {
+  "force_group.physblock_aeronautics.balloon_lift": "Balloon lift",
+  "force_group.physblock_aeronautics.drag": "Drag",
+  "force_group.physblock_aeronautics.gravity": "Gravity",
+  "force_group.physblock_aeronautics.levitation": "Levitation",
+  "force_group.physblock_aeronautics.lift": "Lift",
+  "force_group.physblock_aeronautics.magnetic_force": "Magnetic force",
+  "force_group.physblock_aeronautics.propulsion": "Propulsion",
   "jukebox_song.physblock_aeronautics.cloud_skipper": "Starlotte - Cloud Skipper"
 }

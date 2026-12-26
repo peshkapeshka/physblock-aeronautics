@@ -1,0 +1,61 @@
+{
+  "textures": {
+    "0": "simulated:entity/diagram_large",
+    "particle": "simulated:entity/diagram_large"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.3333,
+            10.6667,
+            8.0,
+            16.0
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.6667,
+            10.6667,
+            8.0,
+            16.0
+          ],
+          "cullface": "down",
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            5.3333,
+            15.6667,
+            8.0,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.8333,
+            10.6667,
+            8,
+            16.0
+          ],
+          "rotation": 90,
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

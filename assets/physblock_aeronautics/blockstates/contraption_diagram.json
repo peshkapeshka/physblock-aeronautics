@@ -1,0 +1,746 @@
+{
+  "variants": {
+    "facing=up,part=s1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1"
+    },
+    "facing=down,part=s1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 180
+    },
+    "facing=up,part=s1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "y": 90
+    },
+    "facing=down,part=s1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "y": 180
+    },
+    "facing=down,part=s1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "y": 270
+    },
+    "facing=down,part=s1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 90
+    },
+    "facing=east,part=s1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s2_0,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0"
+    },
+    "facing=down,part=s2_0,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 180
+    },
+    "facing=up,part=s2_0,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "y": 90
+    },
+    "facing=down,part=s2_0,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s2_0,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "y": 180
+    },
+    "facing=down,part=s2_0,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s2_0,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "y": 270
+    },
+    "facing=down,part=s2_0,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s2_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 90
+    },
+    "facing=east,part=s2_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s2_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s2_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_0",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s2_1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1"
+    },
+    "facing=down,part=s2_1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 180
+    },
+    "facing=up,part=s2_1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "y": 90
+    },
+    "facing=down,part=s2_1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s2_1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "y": 180
+    },
+    "facing=down,part=s2_1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s2_1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "y": 270
+    },
+    "facing=down,part=s2_1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s2_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 90
+    },
+    "facing=east,part=s2_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s2_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s2_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s2_2,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2"
+    },
+    "facing=down,part=s2_2,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 180
+    },
+    "facing=up,part=s2_2,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "y": 90
+    },
+    "facing=down,part=s2_2,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s2_2,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "y": 180
+    },
+    "facing=down,part=s2_2,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s2_2,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "y": 270
+    },
+    "facing=down,part=s2_2,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s2_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 90
+    },
+    "facing=east,part=s2_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s2_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s2_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s2_3,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3"
+    },
+    "facing=down,part=s2_3,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 180
+    },
+    "facing=up,part=s2_3,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "y": 90
+    },
+    "facing=down,part=s2_3,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s2_3,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "y": 180
+    },
+    "facing=down,part=s2_3,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s2_3,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "y": 270
+    },
+    "facing=down,part=s2_3,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s2_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 90
+    },
+    "facing=east,part=s2_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s2_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s2_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s2_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_0,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0"
+    },
+    "facing=down,part=s3_0,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 180
+    },
+    "facing=up,part=s3_0,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "y": 90
+    },
+    "facing=down,part=s3_0,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_0,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "y": 180
+    },
+    "facing=down,part=s3_0,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_0,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "y": 270
+    },
+    "facing=down,part=s3_0,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 90
+    },
+    "facing=east,part=s3_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_0": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_0",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1"
+    },
+    "facing=down,part=s3_1,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 180
+    },
+    "facing=up,part=s3_1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "y": 90
+    },
+    "facing=down,part=s3_1,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "y": 180
+    },
+    "facing=down,part=s3_1,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "y": 270
+    },
+    "facing=down,part=s3_1,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 90
+    },
+    "facing=east,part=s3_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_1": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_2,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2"
+    },
+    "facing=down,part=s3_2,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 180
+    },
+    "facing=up,part=s3_2,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "y": 90
+    },
+    "facing=down,part=s3_2,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_2,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "y": 180
+    },
+    "facing=down,part=s3_2,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_2,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "y": 270
+    },
+    "facing=down,part=s3_2,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 90
+    },
+    "facing=east,part=s3_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_2": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_3,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3"
+    },
+    "facing=down,part=s3_3,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 180
+    },
+    "facing=up,part=s3_3,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "y": 90
+    },
+    "facing=down,part=s3_3,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_3,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "y": 180
+    },
+    "facing=down,part=s3_3,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_3,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "y": 270
+    },
+    "facing=down,part=s3_3,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 90
+    },
+    "facing=east,part=s3_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_3": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_4,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4"
+    },
+    "facing=down,part=s3_4,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 180
+    },
+    "facing=up,part=s3_4,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "y": 90
+    },
+    "facing=down,part=s3_4,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_4,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "y": 180
+    },
+    "facing=down,part=s3_4,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_4,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "y": 270
+    },
+    "facing=down,part=s3_4,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_4": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 90
+    },
+    "facing=east,part=s3_4": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_4": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_4": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_4",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_5,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5"
+    },
+    "facing=down,part=s3_5,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 180
+    },
+    "facing=up,part=s3_5,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "y": 90
+    },
+    "facing=down,part=s3_5,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_5,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "y": 180
+    },
+    "facing=down,part=s3_5,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_5,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "y": 270
+    },
+    "facing=down,part=s3_5,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_5": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 90
+    },
+    "facing=east,part=s3_5": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_5": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_5": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_5",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_6,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6"
+    },
+    "facing=down,part=s3_6,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 180
+    },
+    "facing=up,part=s3_6,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "y": 90
+    },
+    "facing=down,part=s3_6,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_6,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "y": 180
+    },
+    "facing=down,part=s3_6,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_6,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "y": 270
+    },
+    "facing=down,part=s3_6,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_6": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 90
+    },
+    "facing=east,part=s3_6": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_6": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_6": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_6",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_7,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7"
+    },
+    "facing=down,part=s3_7,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 180
+    },
+    "facing=up,part=s3_7,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "y": 90
+    },
+    "facing=down,part=s3_7,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_7,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "y": 180
+    },
+    "facing=down,part=s3_7,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_7,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "y": 270
+    },
+    "facing=down,part=s3_7,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_7": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 90
+    },
+    "facing=east,part=s3_7": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_7": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_7": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_7",
+      "x": 90,
+      "y": 270
+    },
+    "facing=up,part=s3_8,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8"
+    },
+    "facing=down,part=s3_8,turn=south": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 180
+    },
+    "facing=up,part=s3_8,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "y": 90
+    },
+    "facing=down,part=s3_8,turn=west": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 180,
+      "y": 90
+    },
+    "facing=up,part=s3_8,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "y": 180
+    },
+    "facing=down,part=s3_8,turn=north": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 180,
+      "y": 180
+    },
+    "facing=up,part=s3_8,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "y": 270
+    },
+    "facing=down,part=s3_8,turn=east": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 180,
+      "y": 270
+    },
+    "facing=north,part=s3_8": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 90
+    },
+    "facing=east,part=s3_8": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,part=s3_8": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,part=s3_8": {
+      "model": "physblock_aeronautics:block/contraption_diagram/s3_8",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

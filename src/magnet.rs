@@ -160,6 +160,7 @@ fn pull(b: &mut Bodies<'_>, one: &Placed, two: &Placed, r: V) {
     let k = limit(length(force) * inverse, LINEAR).min(limit(length(turn) * spin, ANGULAR)) * TICK;
     for (m, f, t) in [(one, force, t1), (two, times(force, -1.0), t2)] {
         if let Some(id) = m.body {
+            crate::forces::record(b, id, crate::forces::Group::Magnetic, m.at, times(f, k));
             b.push(id, times(f, k), m.at);
             b.twist(id, times(t, k));
         }

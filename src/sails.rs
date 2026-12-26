@@ -24,13 +24,16 @@ pub fn register(r: &mut dyn Registrar) {
         wrench::allow(&id);
         clicks::takes(&id, |_, held| dye(held).is_some() || is_sail(held));
         materials::set(&id, Material::weight(0.25));
-        sails::register(&id, |s| {
-            let normal = [Direction::East, Direction::Up, Direction::South][axis(s)?];
-            Some(Sail { normal, lift: 0.0, drag: 1.75 })
-        });
+        sails::register(&id, sail);
         // Соседние паруса держатся друг за друга в плоскости полотна.
         BlockRules::new().attached_to(|s, d| axis(s).is_some_and(|a| a != along(d))).register(&id);
     }
+}
+
+/// Крыло этого состояния, если это наш парус.
+pub fn sail(s: &State<'_>) -> Option<Sail> {
+    is_sail(s.id()).then_some(())?;
+    Some(Sail { normal: [Direction::East, Direction::Up, Direction::South][axis(s)?], lift: 0.0, drag: 1.75 })
 }
 
 fn is_sail(id: &str) -> bool {

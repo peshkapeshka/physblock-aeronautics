@@ -44,6 +44,8 @@
 * `src/rockcutting_wheel.rs` — `RockCuttingWheelBlock(Entity)`, `RockCuttingWheelActor`, `RockCuttingWheelRenderer` Create Offroad.
 * `src/physics_staff.rs`, `src/staff_client.rs` — `PhysicsStaffItem`, `PhysicsStaffServerHandler`, `PhysicsStaffClientHandler`, `PhysicsStaffItemRenderer`, `PhysicsStaffRenderHandler`, `PhysicsBeam` Create Simulated.
 * `src/plunger.rs`, `src/plunger_client.rs`, `src/goals.rs` — `PlungerLauncherItem`, `PlungerLauncherItemRenderer`, `LaunchedPlungerEntity`, `LaunchedPlungerEntityRenderer`, `LaunchedPlungerServerHandler`, `SimAdvancements` Create Simulated; `BacktankUtil`, `ShootableGadgetItemMethods`, `ShootableGadgetRenderHandler` Create.
+* `src/{diagram,diagram_ui,diagram_view,forces}.rs`, `tools/gen_diagram.py` — схема конструкции: лист на стене, её
+  окно, рисунок постройки, стрелки и виды сил (`DiagramEntity`, `DiagramScreen`, `DiagramStickyNote`, `ForceGroups`).
 * `data/` — рецепты, теги и добыча тех же модов.
 
 MIT License

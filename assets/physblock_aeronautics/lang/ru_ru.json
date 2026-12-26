@@ -1,0 +1,9 @@
+{
+  "force_group.physblock_aeronautics.balloon_lift": "Подъём шара",
+  "force_group.physblock_aeronautics.drag": "Сопротивление",
+  "force_group.physblock_aeronautics.gravity": "Тяжесть",
+  "force_group.physblock_aeronautics.levitation": "Левитация",
+  "force_group.physblock_aeronautics.lift": "Подъёмная сила",
+  "force_group.physblock_aeronautics.magnetic_force": "Магнетизм",
+  "force_group.physblock_aeronautics.propulsion": "Тяга"
+}

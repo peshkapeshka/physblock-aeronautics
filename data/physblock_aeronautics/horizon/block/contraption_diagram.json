@@ -1,0 +1,139 @@
+{
+  "template": "minecraft:white_wool",
+  "properties": {
+    "hardness": 0.0,
+    "explosion_resistance": 0.0,
+    "sounds": "minecraft:oak_planks",
+    "occludes": false,
+    "push_reaction": "DESTROY"
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "default": "north"
+    },
+    "turn": {
+      "type": "enum",
+      "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "default": "north"
+    },
+    "part": {
+      "type": "enum",
+      "values": [
+        "s1",
+        "s2_0",
+        "s2_1",
+        "s2_2",
+        "s2_3",
+        "s3_0",
+        "s3_1",
+        "s3_2",
+        "s3_3",
+        "s3_4",
+        "s3_5",
+        "s3_6",
+        "s3_7",
+        "s3_8"
+      ],
+      "default": "s1"
+    }
+  },
+  "shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "down": [
+        [
+          0.0,
+          0.9375,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "up": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0625,
+          1.0
+        ]
+      ],
+      "north": [
+        [
+          0.0,
+          0.0,
+          0.9375,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "south": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0625
+        ]
+      ],
+      "west": [
+        [
+          0.9375,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "east": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0625,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "collision_shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "down": [],
+      "up": [],
+      "north": [],
+      "south": [],
+      "west": [],
+      "east": []
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "item.simulated.contraption_diagram"
+    }
+  }
+}

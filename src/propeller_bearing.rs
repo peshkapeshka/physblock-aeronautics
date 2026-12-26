@@ -262,7 +262,9 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
             && let (Some(way), Some(along)) = (b.direction(id, dir), b.direction(id, axis))
         {
             let f = -r.thrust * share(air, dot(b.velocity(id, at), along));
-            b.push(id, way.map(|c| c * f * bodies::TICK), at);
+            let push = way.map(|c| c * f * bodies::TICK);
+            crate::forces::record(b, id, crate::forces::Group::Propulsion, at, push);
+            b.push(id, push, at);
         }
         airflow::push(host, b, &Flow { pos: *pos, direction: dir, airflow: air, layers: &r.layers });
     }

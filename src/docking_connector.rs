@@ -299,6 +299,7 @@ fn attract(b: &mut Bodies<'_>, one: &Placed, two: &Placed, left: V) {
     }
     for (p, f, t) in [(one, force, torque[0]), (two, times(force, -1.0), torque[1])] {
         if let Some(id) = p.body {
+            crate::forces::record(b, id, crate::forces::Group::Magnetic, p.magnet, times(f, TICK));
             b.push(id, times(f, TICK), p.magnet);
             b.twist(id, times(t, TICK));
         }

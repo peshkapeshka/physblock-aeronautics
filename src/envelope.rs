@@ -13,6 +13,8 @@ pub const COLORS: [&str; 16] = [
 ];
 const SHAFT: &str = "_envelope_encased_shaft";
 const PLAIN: &str = "_envelope";
+/// Сопротивление воздуха одного блока.
+pub const AIR_DRAG: f64 = 0.33;
 
 pub fn register(r: &mut dyn Registrar) {
     for c in COLORS {
@@ -25,9 +27,13 @@ pub fn register(r: &mut dyn Registrar) {
         r.block_part(shaft, Shafted);
         // Сверхлёгкие, а воздух их тормозит: 0.33 на блок.
         for id in [format!("physblock_aeronautics:{c}{PLAIN}"), id] {
-            materials::set(&id, Material::weight(0.25).air_drag(0.33));
+            materials::set(&id, Material::weight(0.25).air_drag(AIR_DRAG));
         }
     }
+}
+
+pub fn ours(id: &str) -> bool {
+    parse(id).is_some()
 }
 
 /// Цвет оболочки и есть ли в ней вал.

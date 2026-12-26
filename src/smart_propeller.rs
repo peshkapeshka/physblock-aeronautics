@@ -136,7 +136,9 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
         let v = b.velocity(body, at);
         let along = (0..3).map(|i| v[i] * axes[1][i]).sum();
         s.thrust = thrust(s.rpm, along, b.air_pressure(at[1]));
-        b.push(body, dir.map(|c| c * s.thrust * bodies::TICK), at);
+        let push = dir.map(|c| c * s.thrust * bodies::TICK);
+        crate::forces::record(b, body, crate::forces::Group::Propulsion, at, push);
+        b.push(body, push, at);
     }
 }
 

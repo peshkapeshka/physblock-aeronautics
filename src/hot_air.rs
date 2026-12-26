@@ -271,6 +271,7 @@ fn lift(bodies: &mut Bodies<'_>, b: &Balloon) {
     let Some((force, torque)) = b.force(com, up.map(|v| -v * bodies.gravity()), pressure, up.map(|v| v * slope)) else { return };
     let world = |v: [f64; 3]| std::array::from_fn(|k| (0..3).map(|i| axes[i][k] * v[i]).sum::<f64>() * bodies::TICK);
     if let Some(com) = bodies.center_of_mass(body) {
+        crate::forces::record(bodies, body, crate::forces::Group::BalloonLift, at, world(force));
         bodies.push(body, world(force), com);
         bodies.twist(body, world(torque));
     }

@@ -10,9 +10,13 @@ mod borehead_bearing;
 mod cannon;
 mod counters;
 mod crystal;
+mod diagram;
+mod diagram_ui;
+mod diagram_view;
 mod dig;
 mod docking_connector;
 mod envelope;
+mod forces;
 mod gas_fx;
 mod gearshift;
 mod keys;
@@ -58,6 +62,7 @@ struct Mod;
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        forces::register();
         envelope::register(r);
         hot_air::register(r);
         smart_propeller::register(r);
@@ -97,6 +102,7 @@ impl Hooks for Mod {
         plunger_client::register(r);
         merging_glue::register(r);
         nameplate::register(r);
+        diagram::register(r);
     }
 
     fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
@@ -123,6 +129,7 @@ impl Hooks for Mod {
         plunger_client::client_tick(host);
         merging_glue::client_tick(host);
         nameplate::client_tick(host);
+        diagram_ui::client_tick(host);
     }
 
     fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {
@@ -164,14 +171,15 @@ impl Hooks for Mod {
         nameplate::render(host, e.draw, e.screen.mouse);
         link_receivers::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
         typewriter_ui::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
+        diagram_ui::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
     }
 
     fn screen_mouse_button_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonPressedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::button(host, e.screen.mouse, false) || typewriter_ui::button(host, e.screen.mouse, false) || link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, false) || typewriter_ui::button(host, e.screen.mouse, false) || link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) || diagram_ui::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_button_released_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonReleasedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::button(host, e.screen.mouse, true) || typewriter_ui::button(host, e.screen.mouse, true) || link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, true) || typewriter_ui::button(host, e.screen.mouse, true) || link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) || diagram_ui::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_scrolled_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseScrolledPreEvent<'_>) -> mod_api::Flow {
@@ -184,7 +192,7 @@ impl Hooks for Mod {
     }
 
     fn screen_key_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenKeyPressedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::key(host, e.key, e.modifiers) || typewriter_ui::key(host, e.key) || link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::key(host, e.key, e.modifiers) || typewriter_ui::key(host, e.key) || link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) || diagram_ui::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_char_typed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenCharTypedPreEvent<'_>) -> mod_api::Flow {
@@ -326,6 +334,7 @@ impl Hooks for Mod {
     }
 
     fn level_unload(&self, _host: &mut dyn mod_api::ServerHost, e: &mut mod_api::LevelUnloadEvent<'_>) {
+        forces::unload(e.dimension);
         levitite::unload(e.dimension);
         sky::unload(e.dimension);
         altitude_sensor::unload(e.dimension);
@@ -348,6 +357,7 @@ impl Hooks for Mod {
         plunger::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
+        diagram::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);
