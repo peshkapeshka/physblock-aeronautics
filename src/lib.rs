@@ -169,7 +169,13 @@ impl Hooks for Mod {
         e.listened = true;
     }
 
+    fn entity_tick_pre(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickPreEvent<'_>) -> mod_api::Flow {
+        spring::before_item(&*host, e.kind, e.entity);
+        mod_api::Flow::Continue
+    }
+
     fn entity_tick_post(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickPostEvent<'_>) {
+        spring::after_item(host, e.kind, e.entity);
         blend::mob_tick(host, e.entity);
     }
 

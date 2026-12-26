@@ -719,6 +719,50 @@ pub(crate) fn aimed(host: &dyn ClientHost) -> Option<(Pos, Direction)> {
     Some((hit.block, side_of(hit.face)?))
 }
 
+/// Падающие пружины в этом тике: скорость вниз и сколько уже пролетели.
+static FALLING: Mutex<Vec<(u32, f64, f64)>> = Mutex::new(Vec::new());
+const ITEM_GRAVITY: f64 = 0.04;
+const ITEM_DRAG: f64 = 0.98;
+
+/// Выброшенная пружина перед своим тиком (`spring_item_bounce/EntityMixin`).
+pub fn before_item(host: &dyn Host, kind: &str, id: u32) {
+    if kind != "minecraft:item" {
+        return;
+    }
+    let Some(entity) = host.entity(id) else { return };
+    if !host.item_entity(entity).and_then(|i| i.stack(host)).is_some_and(|s| s.item().id(host).as_str() == ID) {
+        return;
+    }
+    if let Some(v) = entity.velocity(host) {
+        lock(&FALLING).push((id, v[1], entity.fall_distance(host).unwrap_or(0.0)));
+    }
+}
+
+/// Скорость вверх после удара о землю; лежащая не подпрыгивает.
+fn bounce(before: f64) -> Option<f64> {
+    let hit = before - ITEM_GRAVITY;
+    (hit < -2.0 * ITEM_GRAVITY).then_some(-hit * ITEM_DRAG)
+}
+
+/// Упала — отскакивает с той же скоростью; пролетев 128 блоков, приносит достижение бросившему.
+pub fn after_item(host: &mut dyn ServerHost, kind: &str, id: u32) {
+    if kind != "minecraft:item" {
+        return;
+    }
+    let Some((_, before, fallen)) = lock(&FALLING).extract_if(.., |x| x.0 == id).last() else { return };
+    let Some(entity) = host.entity(id) else { return };
+    if entity.on_ground(&*host) != Some(true) {
+        return;
+    }
+    let (Some(v), Some(up)) = (entity.velocity(&*host), bounce(before)) else { return };
+    let _ = entity.set_velocity(host, [v[0], up, v[2]]);
+    if fallen - before >= 128.0
+        && let Some(player) = host.item_entity(entity).and_then(|i| i.owner(&*host)).and_then(|o| LivingRef::new(o).player(&*host))
+    {
+        crate::sky::give(host, player, "must_come_up");
+    }
+}
+
 /// Рамки вокруг выбранных мест.
 pub fn render(e: &mut SubmitCustomGeometryEvent<'_>, partial: f32) {
     let Some(first) = *lock(&LINK) else { return };
@@ -748,6 +792,13 @@ pub fn unload(dim: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn thrown_spring_bounces_but_rests() {
+        assert!((bounce(-0.96).unwrap() - 0.98).abs() < 1e-9);
+        assert_eq!(bounce(0.0), None);
+        assert_eq!(bounce(0.3), None);
+    }
 
     #[test]
     fn length_has_limits_and_reasons() {

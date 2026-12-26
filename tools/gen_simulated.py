@@ -8,7 +8,7 @@ spec.loader.exec_module(base)
 ID, put, own, recipe, turned = base.ID, base.put, base.own, base.recipe, base.turned
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources"
 # Достижения перенесённых блоков; корень зовётся иначе: `root` занят Aeronautics.
-ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "i_declare_thee", "what_goes_down", "must_come_up")
+ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "i_declare_thee", "what_goes_down", "must_come_up", "convoluted_circumvolutions", "the_definition_of_up", "speed_is_key")
 FACES = ("down", "up", "north", "south", "west", "east")
 
 def block(name, value, item, craft=True):
