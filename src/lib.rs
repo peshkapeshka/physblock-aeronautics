@@ -4,9 +4,11 @@
 mod altitude_sensor;
 mod balloon;
 mod blend;
+mod borehead_bearing;
 mod cannon;
 mod counters;
 mod crystal;
+mod dig;
 mod envelope;
 mod gas_fx;
 mod gearshift;
@@ -16,6 +18,7 @@ mod nav_table;
 mod gimbal_sensor;
 mod hot_air;
 mod propeller_bearing;
+mod rockcutting_wheel;
 mod sky;
 mod slowdown;
 mod spring;
@@ -67,6 +70,8 @@ impl Hooks for Mod {
         handle::register(r);
         portable_engine::register(r);
         spring::register(r);
+        rockcutting_wheel::register(r);
+        borehead_bearing::register(r);
     }
 
     fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
@@ -86,6 +91,7 @@ impl Hooks for Mod {
         link_receivers::client_tick(host);
         handle::client_tick(host);
         spring::client_tick(host);
+        borehead_bearing::client_tick();
     }
 
     fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {
@@ -235,6 +241,7 @@ impl Hooks for Mod {
         link_receivers::unload(e.dimension);
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
+        borehead_bearing::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);

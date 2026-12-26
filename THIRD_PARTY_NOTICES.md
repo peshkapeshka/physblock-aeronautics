@@ -35,6 +35,8 @@
 * `src/transmission.rs` — `AnalogTransmissionBlock(Entity)` Create Simulated.
 * `src/gearshift.rs` — `DirectionalGearshiftBlock(Entity)` и `DirectionalGearshiftRenderer` Create Simulated.
 * `src/counters.rs` — `RedstoneAccumulatorBlock(Entity)`, `RedstoneInductorBlock(Entity)` Create Simulated.
+* `src/borehead_bearing.rs`, `src/dig.rs` — `BoreheadBearingBlock(Entity)`, `BoreheadBearingContraption`, `BoreheadAttachedStorage`, `MultiMiningManager` Create Offroad.
+* `src/rockcutting_wheel.rs` — `RockCuttingWheelBlock(Entity)`, `RockCuttingWheelActor`, `RockCuttingWheelRenderer` Create Offroad.
 * `data/` — рецепты, теги и добыча тех же модов.
 
 MIT License
