@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "physblock_aeronautics:envelope",
+  "ingredients": [
+    "#c:dyes/black",
+    "#physblock_aeronautics:shaftless_envelope"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:black_envelope"
+  }
+}

@@ -44,6 +44,8 @@ mod materials;
 mod handle;
 mod physics_staff;
 mod goals;
+#[cfg(test)]
+mod pack_test;
 mod plunger;
 mod plunger_client;
 mod portable_engine;
