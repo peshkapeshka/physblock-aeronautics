@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "simulated:auger_swap",
+  "ingredients": [
+    "physblock_aeronautics:auger_cog"
+  ],
+  "result": {
+    "count": 1,
+    "id": "physblock_aeronautics:auger_shaft"
+  }
+}

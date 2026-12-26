@@ -3,6 +3,8 @@
     "physblock_aeronautics:adjustable_burner",
     "physblock_aeronautics:altitude_sensor",
     "physblock_aeronautics:analog_transmission",
+    "physblock_aeronautics:auger_cog",
+    "physblock_aeronautics:auger_shaft",
     "physblock_aeronautics:black_handle",
     "physblock_aeronautics:black_portable_engine",
     "physblock_aeronautics:blue_handle",

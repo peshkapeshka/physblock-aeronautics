@@ -38,6 +38,7 @@
 * `src/gearshift.rs` — `DirectionalGearshiftBlock(Entity)` и `DirectionalGearshiftRenderer` Create Simulated.
 * `src/counters.rs` — `RedstoneAccumulatorBlock(Entity)`, `RedstoneInductorBlock(Entity)` Create Simulated.
 * `src/borehead_bearing.rs`, `src/dig.rs` — `BoreheadBearingBlock(Entity)`, `BoreheadBearingContraption`, `BoreheadAttachedStorage`, `MultiMiningManager` Create Offroad.
+* `src/auger.rs` — `AugerShaftBlock(Entity)`, `AugerCogBlock`, `AugerDistributor`, `AugerShaftRenderer` и миксины буров и пил Create Simulated.
 * `src/rockcutting_wheel.rs` — `RockCuttingWheelBlock(Entity)`, `RockCuttingWheelActor`, `RockCuttingWheelRenderer` Create Offroad.
 * `data/` — рецепты, теги и добыча тех же модов.
 

@@ -2,6 +2,7 @@
 //! Откуда что перенесено — `THIRD_PARTY_NOTICES.md`.
 
 mod altitude_sensor;
+mod auger;
 mod balloon;
 mod blend;
 mod borehead_bearing;
@@ -74,6 +75,7 @@ impl Hooks for Mod {
         spring::register(r);
         rockcutting_wheel::register(r);
         borehead_bearing::register(r);
+        auger::register(r);
         merging_glue::register(r);
         nameplate::register(r);
     }
@@ -212,6 +214,7 @@ impl Hooks for Mod {
     fn level_tick_pre(&self, host: mod_api::HostSide, e: &mut mod_api::LevelTickPreEvent) {
         if let mod_api::HostSide::Server(host) = host {
             levitite::drift(host, e.level);
+            auger::begin(e.level.dimension_id());
         }
     }
 
@@ -260,11 +263,16 @@ impl Hooks for Mod {
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
         borehead_bearing::unload(e.dimension);
+        auger::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);
+    }
+
+    fn block_drops(&self, level: &dyn mod_api::LevelHost, e: &mut mod_api::BlockDropsEvent<'_>) -> mod_api::Flow {
+        auger::drops(level, e)
     }
 
     fn block_changed(&self, _level: &dyn mod_api::LevelHost, e: &mut mod_api::BlockChangedEvent) {
