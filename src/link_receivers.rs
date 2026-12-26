@@ -293,7 +293,7 @@ pub fn click(host: &mut dyn ClientHost, click: &BlockClick<'_>) -> bool {
     }
     let item = click.stack.map(|s| s.item().id(&*host).to_string()).unwrap_or_default();
     let sneaking = player.is_shift_key_down(&*host).unwrap_or(false);
-    if matches!(item.as_str(), "create:wrench" | "create:clipboard" | "physblock_aeronautics:linked_typewriter") || (sneaking && !item.is_empty() && item != "minecraft:air") {
+    if matches!(item.as_str(), "create:wrench" | "create:clipboard" | "create:linked_controller" | "physblock_aeronautics:linked_typewriter") || (sneaking && !item.is_empty() && item != "minecraft:air") {
         return false;
     }
     let Some(data) = host.block_entity(level, click.pos).and_then(|be| be.data(&*host)) else { return true };

@@ -6,7 +6,7 @@ use mod_api::*;
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::contraptions::BlockRules;
 use crate::materials::{self, Material};
-use physblock::api::{State, clicks, clipboard, opposite};
+use physblock::api::{State, clicks, clipboard, display, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
@@ -119,6 +119,7 @@ pub fn register(r: &mut dyn Registrar) {
         materials::set(id, Material::weight(0.25));
         clipboard::settings(id, "Name", &["Name", "TextColor"]);
         BlockRules::new().brittle().attached_to(|s, side| s.facing().map(opposite) == Some(side)).register(id);
+        display::target(id, 1, 0, |host, level, pos| (!sealed(host, level, pos)).then_some("simulated.nameplate.target.unwaxed"), shown);
         clicks::takes(id, |s, item| dye(item).is_some() || matches!(item, "minecraft:glow_ink_sac" | "minecraft:ink_sac" | "minecraft:honeycomb") || item == s.id());
     }
     let mut payloads = r.payload_handlers();
@@ -208,6 +209,18 @@ fn pasted(own: Option<&Label>, kept: Option<&Label>) -> Option<Label> {
 
 fn label_at(host: &dyn Host, level: LevelRef, p: Pos) -> Option<Label> {
     host.block_entity(level, p).and_then(|b| b.data(host)).and_then(|d| read(&d))
+}
+
+/// Передатчик пишет только на запечатанную табличку (`NameplateBlockTarget`), имя постройки при этом прежнее.
+fn sealed(host: &dyn Host, level: LevelRef, p: Pos) -> bool {
+    start(host, level, p).and_then(|first| label_at(host, level, first)).is_some_and(|l| l.waxed)
+}
+
+fn shown(host: &mut dyn ServerHost, level: LevelRef, p: Pos, _: usize, text: &[String]) {
+    let (Some(first), Some(name)) = (start(&*host, level, p), text.first()) else { return };
+    let Some(label) = label_at(&*host, level, first).filter(|l| l.waxed && l.name != *name) else { return };
+    let dim = level.dimension().id(&*host).map(|d| d.to_string()).unwrap_or_default();
+    lock(&WORLDS).entry(dim).or_default().writes.insert(first, Label { name: name.clone(), ..label });
 }
 
 fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {

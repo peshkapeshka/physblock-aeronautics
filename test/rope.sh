@@ -1,10 +1,8 @@
-#!/bin/bash
-# Сцена со скриншота: лебёдка на плато, блок за краем. Верёвка отпускается — блок должен опускаться.
-P=${AERO_TMP:?рабочая папка}; cd $P
-q(){ timeout 10 ./c.sh command "$1" | sed 's/.*"chat":\[\(.*\)\],"ok.*/\1/' | cut -c1-${2:-160}; }
-q "clear @s" >/dev/null; q "gamemode creative @s" >/dev/null; q "physblock purge" >/dev/null
-q "fill 97 141 97 118 150 111 air" >/dev/null; q "setblock 113 140 104 air" >/dev/null; sleep 11
-for k in "setblock 113 140 104 stone" "setblock 113 141 104 simulated:rope_connector[facing=up,axis_along_first=true]" "setblock 108 141 104 simulated:rope_winch[facing=up,axis_along_first=true]" "item replace entity @s weapon.mainhand with simulated:rope_coupling 8" "tp @s 111.0 141 101.5 0 30"; do q "$k" >/dev/null; done; sleep .8
-./c.sh interact 108 141 104 >/dev/null; sleep .5; ./c.sh interact 113 141 104 >/dev/null; sleep .5
-q "data get block 108 141 104" | grep -q PbRope && echo "верёвка есть" || echo "ВЕРЁВКИ НЕТ"
-q "physblock assemble 113 140 104 113 141 104"; sleep 1
+# 20: вантуз и обрыв верёвки дальше 64 блоков; 2: вкладка
+P=${AERO_TMP:?рабочая папка}; cd $P; A=physblock_aeronautics
+q(){ timeout 10 ./c.sh command "$1" | sed 's/.*"chat":\[\(.*\)\],"ok.*/\1/' | cut -c1-${2:-300}; }
+for k in "physblock purge" "fill 97 141 97 111 155 111 air" "kill @e[type=item]" "clear @s" "gamemode creative @s" "tp @s 104.5 141 108.5 180 10" "setblock 104 142 103 stone" "item replace entity @s hotbar.0 with $A:plunger_launcher"; do q "$k" >/dev/null; done; ./c.sh key 1 tap >/dev/null; sleep .8
+./c.sh look-at 104.5 142.5 104 >/dev/null; sleep .4; ./c.sh mouse right down >/dev/null; sleep .1; ./c.sh mouse right up >/dev/null; sleep 1.2; ./c.sh screenshot r0.png >/dev/null; q "execute if entity @e[type=!player,type=!item,distance=..10]"
+q "gamemode spectator @s" >/dev/null; q "tp @s 104.5 142 150.5 180 0" >/dev/null; sleep 1.2;  echo "46: $(q "execute positioned 104.5 142.5 104 if entity @e[type=!player,type=!item,distance=..6]")"
+q "tp @s 104.5 142 175.5 180 0" >/dev/null; sleep 1.5; echo "71: $(q "execute positioned 104.5 142.5 104 if entity @e[type=!player,type=!item,distance=..6]")"
+q "tp @s 104.5 141 108.5 180 10" >/dev/null; q "gamemode creative @s" >/dev/null; sleep .8; ./c.sh screenshot r1.png >/dev/null; magick r0.png r1.png +append -resize 1700x p.png

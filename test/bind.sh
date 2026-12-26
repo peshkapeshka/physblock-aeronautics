@@ -1,0 +1,5 @@
+P=${AERO_TMP:?рабочая папка}; cd $P; A=physblock_aeronautics
+q(){ timeout 10 ./c.sh command "$1" | sed 's/.*"chat":\[\(.*\)\],"ok.*/\1/' | cut -c1-${2:-300}; }
+for k in "gamemode creative @s" "clear @s" "setblock 103 142 106 stone" "setblock 103 143 106 air" "setblock 103 143 106 $A:modulating_linked_receiver[facing=up]" "item replace entity @s hotbar.0 with create:linked_controller" "item replace entity @s hotbar.1 with diamond 2" "tp @s 103.5 142.4 108.2 180 0"; do q "$k" >/dev/null; done; ./c.sh key 2 tap >/dev/null; sleep .8
+./c.sh look-at 103.6875 143.156 106.8125 >/dev/null; sleep .4; ./c.sh mouse right down >/dev/null; sleep .1; ./c.sh mouse right up >/dev/null; sleep .6; q "data get block 103 143 106 PbFreq"; ./c.sh key 1 tap >/dev/null; sleep .4
+./c.sh look-at 103.5 143.2 106.5 >/dev/null; sleep .4; ./c.sh mouse right down >/dev/null; sleep .1; ./c.sh mouse right up >/dev/null; sleep .6; ./c.sh key w down >/dev/null; sleep .4; ./c.sh key w up >/dev/null; sleep .5; q "data get entity @s SelectedItem" 700; grep -c panicked game.out

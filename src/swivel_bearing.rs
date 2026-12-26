@@ -52,6 +52,9 @@ pub fn register(r: &mut dyn Registrar) {
         .mode("always_unlocked", "simulated.generic.swivel_default_always_unlocked", [0, 10])
         .register(ID);
     bearings::register_swivel(ID, PLATE, swing);
+    for id in [ID, PLATE] {
+        physblock::api::contraptions::BlockRules::new().immovable().register(id);
+    }
     materials::set(PLATE, Material::weight(0.25));
     goggles::hover(ID, tooltip);
 }
