@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "simulated:item/plunger_launcher/item",
+    "model": {
+      "type": "physblock_aeronautics:plunger_launcher"
+    }
+  }
+}

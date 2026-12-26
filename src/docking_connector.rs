@@ -185,7 +185,7 @@ fn step(p: Pos, d: Direction, n: i32) -> Pos {
 // ───────────────────────── взаимное положение ─────────────────────────
 
 /// Поворот, который ведёт +y туда, куда смотрит блок (`Direction.getRotation`).
-fn upright(d: Direction) -> Q {
+pub(crate) fn upright(d: Direction) -> Q {
     use std::f64::consts::{FRAC_PI_2, PI};
     let tip = from_arc([FRAC_PI_2, 0.0, 0.0]);
     let spin = |a: f64| product(tip, from_arc([0.0, 0.0, a]));

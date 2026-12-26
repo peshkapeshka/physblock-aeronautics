@@ -37,6 +37,9 @@ mod torsion_spring;
 mod magnet;
 mod handle;
 mod physics_staff;
+mod goals;
+mod plunger;
+mod plunger_client;
 mod portable_engine;
 mod swivel_bearing;
 pub mod tab;
@@ -89,6 +92,9 @@ impl Hooks for Mod {
         linked_typewriter::register(r);
         physics_staff::register(r);
         staff_client::register(r);
+        plunger::register(r);
+        goals::register();
+        plunger_client::register(r);
         merging_glue::register(r);
         nameplate::register(r);
     }
@@ -114,6 +120,7 @@ impl Hooks for Mod {
         spring::client_tick(host);
         borehead_bearing::client_tick();
         staff_client::client_tick(host);
+        plunger_client::client_tick(host);
         merging_glue::client_tick(host);
         nameplate::client_tick(host);
     }
@@ -141,6 +148,7 @@ impl Hooks for Mod {
         spring::render(e, e.view.partial_tick);
         merging_glue::render(e, e.view.partial_tick);
         staff_client::render(host, e);
+        plunger_client::render(host, e);
     }
 
     fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
@@ -207,7 +215,7 @@ impl Hooks for Mod {
     }
 
     fn client_click_input(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::ClientClickInputEvent) -> Option<mod_api::ClickInput> {
-        staff_client::clicks(host, e)
+        staff_client::clicks(host, e).or_else(|| plunger_client::clicks(host, e))
     }
 
     fn mouse_scrolling(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::MouseScrollingEvent) -> mod_api::Flow {
@@ -219,11 +227,16 @@ impl Hooks for Mod {
     }
 
     fn render_hand(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderHandEvent<'_, '_>) -> mod_api::Flow {
-        if staff_client::hand(host, e) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if staff_client::hand(host, e) || plunger_client::hand(host, e) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn register_special_model_renderer(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterSpecialModelRendererEvent<'_>) {
         staff_client::renderers(e);
+        plunger_client::renderers(e);
+    }
+
+    fn get_arm_pose(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::GetArmPoseEvent<'_>) -> Option<mod_api::ArmPose> {
+        plunger::is_launcher(host, Some(e.stack)).then_some(mod_api::ArmPose::CrossbowHold)
     }
 
     fn play_sound(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::PlaySoundEvent<'_>) {
@@ -298,6 +311,9 @@ impl Hooks for Mod {
             *e.cancellation_result = mod_api::InteractionResult::Success;
             return mod_api::Flow::Cancel;
         }
+        if let mod_api::HostSide::Server(host) = &host {
+            goals::click(&**host, e.click);
+        }
         if let mod_api::HostSide::Server(host) = &host && linked_typewriter::copied(&**host, e.click) {
             *e.cancellation_result = mod_api::InteractionResult::Success;
             return mod_api::Flow::Cancel;
@@ -329,6 +345,7 @@ impl Hooks for Mod {
         docking_connector::unload(e.dimension);
         linked_typewriter::unload(e.dimension);
         physics_staff::unload(e.dimension);
+        plunger::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);

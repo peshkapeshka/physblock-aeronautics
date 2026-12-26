@@ -1,0 +1,35 @@
+{
+  "parent": "physblock_aeronautics:learning_the_ropes",
+  "criteria": {
+    "0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "physblock_aeronautics:plunger_launcher"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "color": "#DBA213",
+      "translate": "advancement.simulated.stuck_together.desc"
+    },
+    "icon": {
+      "count": 1,
+      "id": "physblock_aeronautics:plunger_launcher"
+    },
+    "title": {
+      "translate": "advancement.simulated.stuck_together"
+    }
+  },
+  "requirements": [
+    [
+      "0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

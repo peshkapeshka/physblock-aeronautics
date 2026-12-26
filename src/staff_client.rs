@@ -212,12 +212,12 @@ fn body_of(at: V) -> Option<u64> {
 }
 
 /// Поворот постройки с этой клеткой, каким он виден.
-fn turn_of(cell: Pos, partial: f32) -> Q {
+pub fn turn_of(cell: Pos, partial: f32) -> Q {
     quat(spring::frame(cell, partial))
 }
 
 /// Кватернион по столбцам матрицы поворота.
-fn quat(m: [V; 3]) -> Q {
+pub fn quat(m: [V; 3]) -> Q {
     let [x, y, z] = m;
     let sum = x[0] + y[1] + z[2];
     let q = if sum > 0.0 {
@@ -265,12 +265,12 @@ fn scrolled(far: f64, notches: f64, sprint: bool) -> f64 {
     near(far + notches * SCROLL * (far / 10.0).sqrt().clamp(1.0, 5.0) * if sprint { 4.0 } else { 1.0 })
 }
 
-fn about(axis: V, angle: f64) -> Q {
+pub fn about(axis: V, angle: f64) -> Q {
     anchor::from_arc(anchor::times(axis, angle))
 }
 
 /// `Entity.calculateViewVector`.
-fn view(pitch: f64, yaw: f64) -> V {
+pub fn view(pitch: f64, yaw: f64) -> V {
     let (p, y) = (pitch.to_radians(), -yaw.to_radians());
     [y.sin() * p.cos(), -p.sin(), y.cos() * p.cos()]
 }
@@ -580,36 +580,40 @@ fn icon(h: f64, fov: f64, deep: f64) -> f64 {
 
 /// Положение детали: поворот, место и размер.
 #[derive(Clone, Copy, Debug)]
-struct Place {
-    turn: Q,
-    at: V,
-    size: f64,
+pub struct Place {
+    pub turn: Q,
+    pub at: V,
+    pub size: f64,
 }
 
-const X: V = [1.0, 0.0, 0.0];
-const Y: V = [0.0, 1.0, 0.0];
-const Z: V = [0.0, 0.0, 1.0];
+pub const X: V = [1.0, 0.0, 0.0];
+pub const Y: V = [0.0, 1.0, 0.0];
+pub const Z: V = [0.0, 0.0, 1.0];
 
 impl Place {
-    fn new(at: V) -> Self {
+    pub fn new(at: V) -> Self {
         Self { turn: [0.0, 0.0, 0.0, 1.0], at, size: 1.0 }
     }
-    fn shift(self, by: V) -> Self {
+    pub fn shift(self, by: V) -> Self {
         Self { at: anchor::add(self.at, anchor::turned(self.turn, by), self.size), ..self }
     }
-    fn spin(self, axis: V, degrees: f64) -> Self {
+    pub fn spin(self, axis: V, degrees: f64) -> Self {
         self.by(about(axis, degrees.to_radians()))
     }
-    fn by(self, q: Q) -> Self {
+    pub fn by(self, q: Q) -> Self {
         Self { turn: anchor::product(self.turn, q), ..self }
     }
-    fn grow(self, by: f64) -> Self {
+    pub fn grow(self, by: f64) -> Self {
         Self { size: self.size * by, ..self }
     }
     /// Матрица модели, у которой начало — угол, а не середина.
-    fn matrix(self) -> [f32; 12] {
+    pub fn matrix(self) -> [f32; 12] {
+        self.shift([-0.5; 3]).bare()
+    }
+    /// Матрица модели, у которой начало уже в середине.
+    pub fn bare(self) -> [f32; 12] {
         let c = [X, Y, Z].map(|a| anchor::times(anchor::turned(self.turn, a), self.size));
-        let from = self.shift([-0.5; 3]).at;
+        let from = self.at;
         let mut out = [0.0; 12];
         for r in 0..3 {
             for k in 0..3 {
@@ -642,7 +646,7 @@ fn pieces(start: Place, open: f64, cube_scale: f64, cube: Option<Q>) -> (Vec<(&'
 }
 
 /// Поворот камеры: взгляд вдоль −z становится взглядом игрока.
-fn camera_turn(yaw: f64, pitch: f64) -> Q {
+pub fn camera_turn(yaw: f64, pitch: f64) -> Q {
     anchor::product(about(Y, (180.0 - yaw).to_radians()), about(X, -pitch.to_radians()))
 }
 
@@ -665,7 +669,7 @@ fn in_hand(right: bool, equip: f64, tilt: f64, aim: Option<V>) -> Place {
 }
 
 /// Точка в осях руки — на её место в мире: рука рисуется со своим полем зрения.
-fn hand_to_world(at: V, eye: V, turn: Q, fov: f64) -> V {
+pub fn hand_to_world(at: V, eye: V, turn: Q, fov: f64) -> V {
     let wide = (fov.to_radians() / 2.0).tan() / (HAND_FOV.to_radians() / 2.0).tan();
     anchor::add(eye, anchor::turned(turn, [at[0] * wide, at[1] * wide, at[2]]), 1.0)
 }
@@ -713,6 +717,12 @@ pub fn hand(host: &dyn ClientHost, e: &mut mod_api::RenderHandEvent<'_, '_>) -> 
 }
 
 fn put(d: &mut dyn BlockEntityDrawContext, p: Place) {
+    stand(d, p);
+    d.translate([-0.5; 3]);
+}
+
+/// Перейти в систему `p`.
+pub fn stand(d: &mut dyn BlockEntityDrawContext, p: Place) {
     d.translate(p.at.map(|v| v as f32));
     let arc = anchor::arc(p.turn);
     let angle = anchor::length(arc);
@@ -720,7 +730,6 @@ fn put(d: &mut dyn BlockEntityDrawContext, p: Place) {
         d.rotate_about(anchor::times(arc, 1.0 / angle).map(|v| v as f32), angle.to_degrees() as f32, [0.0; 3]);
     }
     d.scale([p.size as f32; 3]);
-    d.translate([-0.5; 3]);
 }
 
 /// Посох не от первого лица: сложенный, без кубика.
