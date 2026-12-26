@@ -42,6 +42,7 @@
 * `src/docking_connector.rs` — `DockingConnectorBlock(Entity)`, `DockingConnectorPair`, `PairedDockingConnectorBlock`, `DockingConnectorRenderer`, `DockingConnector*Inventory`, `DockingConnectorTank`, `DockingConnectorDisplaySource` Create Simulated.
 * `src/linked_typewriter.rs`, `src/typewriter_ui.rs`, `src/keys.rs` — `LinkedTypewriterBlock(Entity)`, `LinkedTypewriterEntries`, `LinkedTypewriterInteractionHandler`, `LinkedTypewriterItem*`, `LinkedTypewriterRenderer`, `LinkedTypewriterScreen`, `KeyEditorScreen`, `EntryModifierScreen` Create Simulated; `src/transmit.rs` — передача частот по образцу `RedstoneLinkNetworkHandler` Create.
 * `src/rockcutting_wheel.rs` — `RockCuttingWheelBlock(Entity)`, `RockCuttingWheelActor`, `RockCuttingWheelRenderer` Create Offroad.
+* `src/physics_staff.rs`, `src/staff_client.rs` — `PhysicsStaffItem`, `PhysicsStaffServerHandler`, `PhysicsStaffClientHandler`, `PhysicsStaffItemRenderer`, `PhysicsStaffRenderHandler`, `PhysicsBeam` Create Simulated.
 * `data/` — рецепты, теги и добыча тех же модов.
 
 MIT License

@@ -29,12 +29,14 @@ mod spring;
 mod merging_glue;
 mod nameplate;
 mod smart_propeller;
+mod staff_client;
 mod steering_wheel;
 mod link_receivers;
 mod linked_typewriter;
 mod torsion_spring;
 mod magnet;
 mod handle;
+mod physics_staff;
 mod portable_engine;
 mod swivel_bearing;
 pub mod tab;
@@ -85,6 +87,8 @@ impl Hooks for Mod {
         auger::register(r);
         docking_connector::register(r);
         linked_typewriter::register(r);
+        physics_staff::register(r);
+        staff_client::register(r);
         merging_glue::register(r);
         nameplate::register(r);
     }
@@ -109,6 +113,7 @@ impl Hooks for Mod {
         handle::client_tick(host);
         spring::client_tick(host);
         borehead_bearing::client_tick();
+        staff_client::client_tick(host);
         merging_glue::client_tick(host);
         nameplate::client_tick(host);
     }
@@ -135,6 +140,7 @@ impl Hooks for Mod {
         linked_typewriter::outline(host, e);
         spring::render(e, e.view.partial_tick);
         merging_glue::render(e, e.view.partial_tick);
+        staff_client::render(host, e);
     }
 
     fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
@@ -196,7 +202,28 @@ impl Hooks for Mod {
     }
 
     fn render_gui_post(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderGuiPostEvent<'_>) {
+        staff_client::icons(host, e.draw);
         linked_typewriter::hud(host, e.draw);
+    }
+
+    fn client_click_input(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::ClientClickInputEvent) -> Option<mod_api::ClickInput> {
+        staff_client::clicks(host, e)
+    }
+
+    fn mouse_scrolling(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::MouseScrollingEvent) -> mod_api::Flow {
+        if staff_client::scroll(&*host, e.scroll[1]) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn player_turn(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::PlayerTurnEvent) -> mod_api::Flow {
+        if staff_client::mouse(host, e.xo, e.yo) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn render_hand(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderHandEvent<'_, '_>) -> mod_api::Flow {
+        if staff_client::hand(host, e) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+    }
+
+    fn register_special_model_renderer(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterSpecialModelRendererEvent<'_>) {
+        staff_client::renderers(e);
     }
 
     fn play_sound(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::PlaySoundEvent<'_>) {
@@ -301,6 +328,7 @@ impl Hooks for Mod {
         auger::unload(e.dimension);
         docking_connector::unload(e.dimension);
         linked_typewriter::unload(e.dimension);
+        physics_staff::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);
