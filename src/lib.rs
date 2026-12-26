@@ -18,6 +18,7 @@ mod hot_air;
 mod propeller_bearing;
 mod sky;
 mod slowdown;
+mod spring;
 mod smart_propeller;
 mod steering_wheel;
 mod link_receivers;
@@ -65,6 +66,7 @@ impl Hooks for Mod {
         magnet::register(r);
         handle::register(r);
         portable_engine::register(r);
+        spring::register(r);
     }
 
     fn register_particle_providers(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
@@ -83,6 +85,7 @@ impl Hooks for Mod {
         steering_wheel::client_tick(host);
         link_receivers::client_tick(host);
         handle::client_tick(host);
+        spring::client_tick(host);
     }
 
     fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {
@@ -104,6 +107,7 @@ impl Hooks for Mod {
 
     fn submit_custom_geometry(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
         lasers::render(e);
+        spring::render(e, e.view.partial_tick);
     }
 
     fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
@@ -230,6 +234,7 @@ impl Hooks for Mod {
         torsion_spring::unload(e.dimension);
         link_receivers::unload(e.dimension);
         magnet::unload(e.dimension);
+        spring::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);
         nav_table::unload(e.dimension);
