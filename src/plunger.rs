@@ -137,6 +137,7 @@ pub fn register(r: &mut dyn Registrar) {
         Ok(())
     });
     let _ = KNOCK.set(token);
+    physblock::api::clicks::no_mining(ID, false);
     bodies::on_tick(tick);
     bodies::on_moved(|dim, cells| {
         if let Some(w) = lock(&WORLDS).get_mut(dim)

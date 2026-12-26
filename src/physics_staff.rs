@@ -125,6 +125,7 @@ pub fn register(r: &mut dyn Registrar) {
         Ok(())
     });
     let _ = FLASH.set(token);
+    physblock::api::clicks::no_mining(ID, true);
     bodies::on_tick(tick);
     bodies::on_moved(|dim, cells| {
         let mut s = lock(&STORE);
@@ -404,7 +405,7 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
     }
     let before = (world.locks.len(), world.drags.len());
     drag(&*host, b, &mut world);
-    hold(&*host, b, &mut world);
+    locks_changed |= hold(&*host, b, &mut world);
     locks_changed |= before.0 != world.locks.len();
     world.changed |= locks_changed || before.1 != world.drags.len();
     world.ticks += 1;
@@ -475,9 +476,12 @@ fn receive(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World, player: Pla
     if let Some(i) = locked {
         w.locks.remove(i);
     } else {
+        // Точка на грани округляется и в пустую соседнюю клетку, а замку нужна клетка с блоком: по ней
+        // постройку узнают после загрузки мира.
+        let Some((_, pin)) = b.nearest(cell(at)) else { return false };
         let (Some(to), Some(turn)) = (b.center_of_mass(body), b.rotation(body)) else { return false };
         let Some(center) = b.to_plot(body, to) else { return false };
-        w.locks.push(Held { cell: cell(at), center, to, turn, anchor: Anchor::default() });
+        w.locks.push(Held { cell: pin, center, to, turn, anchor: Anchor::default() });
     }
     flashes.push(Ray { who: halves(who), at: at.to_vec(), flash: true });
     true
@@ -496,15 +500,25 @@ fn drag(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World) {
     });
 }
 
-fn hold(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World) {
+/// Правда, если замок перешёл на другую клетку.
+fn hold(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World) -> bool {
+    let mut moved = false;
     w.locks.retain_mut(|l| match owner(b, l.cell) {
         Some(body) => {
+            // Блок под замком сломали — держаться за соседний.
+            if b.at(l.cell) != Some(body)
+                && let Some((_, near)) = b.nearest(l.cell)
+            {
+                l.cell = near;
+                moved = true;
+            }
             l.anchor.hold(b, body, l.center, l.to, l.turn, 1.0);
             true
         }
         // Участок ещё не загружен — ждать; загружен, а блока нет — постройки больше нет.
         None => b.level.block_state(host, l.cell).and_then(|s| host.block_state_string(s)).is_none_or(|s| !s.starts_with("minecraft:air")),
     });
+    moved
 }
 
 #[cfg(test)]
