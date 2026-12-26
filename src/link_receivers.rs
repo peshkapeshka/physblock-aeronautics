@@ -15,8 +15,8 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
 const MOD: &str = "physblock_aeronautics";
-const DIRECTIONAL: &str = "physblock_aeronautics:directional_linked_receiver";
-const MODULATING: &str = "physblock_aeronautics:modulating_linked_receiver";
+pub const DIRECTIONAL: &str = "physblock_aeronautics:directional_linked_receiver";
+pub const MODULATING: &str = "physblock_aeronautics:modulating_linked_receiver";
 const PLATE: &str = "simulated:block/modulating_linked_receiver/gold_plate";
 const MIN: &str = "MinRange";
 const MAX: &str = "MaxRange";
@@ -84,18 +84,26 @@ fn by_distance([min, max]: [i32; 2], sources: &[Source]) -> i32 {
     sources.iter().map(one).max().unwrap_or(0)
 }
 
+/// Передатчики Create вместе с передатчиками аддона.
+fn heard(h: &links::Heard<'_>) -> Vec<Source> {
+    let mut all = crate::transmit::sources(h.dimension, h.pos);
+    all.extend_from_slice(h.sources);
+    all
+}
+
 pub fn register(r: &mut dyn Registrar) {
     let directional = r.block_entity_type(DIRECTIONAL).blocks(&[DIRECTIONAL]).build();
     links::receiver(r, DIRECTIONAL, &directional, |h| {
         let facing = h.state.facing().map_or([0.0; 3], |f| normal(f).map(f64::from));
-        by_direction(facing, h.sources, links::range())
+        by_direction(facing, &heard(h), links::range())
     });
     let modulating = r.block_entity_type(MODULATING).blocks(&[MODULATING]).build();
     links::receiver(r, MODULATING, &modulating, |h| {
+        let sources = heard(h);
         let mut tuned = lock(&TUNED);
         let Some(t) = tuned.get_mut(&(h.dimension.to_owned(), h.pos)) else { return 0 };
-        t.closest = h.sources.iter().map(|s| length(s.offset) as f32).fold(FAR, f32::min);
-        by_distance(t.range, h.sources)
+        t.closest = sources.iter().map(|s| length(s.offset) as f32).fold(FAR, f32::min);
+        by_distance(t.range, &sources)
     });
     let _ = r.block_entity_part(&modulating, Modulating);
     links::sync(&[MIN, MAX, CLOSEST]);

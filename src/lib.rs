@@ -15,6 +15,7 @@ mod docking_connector;
 mod envelope;
 mod gas_fx;
 mod gearshift;
+mod keys;
 mod lasers;
 mod levitite;
 mod nav_table;
@@ -30,6 +31,7 @@ mod nameplate;
 mod smart_propeller;
 mod steering_wheel;
 mod link_receivers;
+mod linked_typewriter;
 mod torsion_spring;
 mod magnet;
 mod handle;
@@ -39,6 +41,8 @@ pub mod tab;
 mod sails;
 mod throttle_lever;
 mod transmission;
+mod transmit;
+mod typewriter_ui;
 mod velocity_sensor;
 
 use mod_api::{self, Hooks, Registrar, RegistrationContext};
@@ -71,6 +75,7 @@ impl Hooks for Mod {
         steering_wheel::register(r);
         torsion_spring::register(r);
         link_receivers::register(r);
+        transmit::register(r, &[link_receivers::DIRECTIONAL, link_receivers::MODULATING]);
         magnet::register(r);
         handle::register(r);
         portable_engine::register(r);
@@ -79,6 +84,7 @@ impl Hooks for Mod {
         borehead_bearing::register(r);
         auger::register(r);
         docking_connector::register(r);
+        linked_typewriter::register(r);
         merging_glue::register(r);
         nameplate::register(r);
     }
@@ -98,6 +104,8 @@ impl Hooks for Mod {
         throttle_lever::client_tick(host);
         steering_wheel::client_tick(host);
         link_receivers::client_tick(host);
+        typewriter_ui::client_tick(host);
+        linked_typewriter::client_tick(host);
         handle::client_tick(host);
         spring::client_tick(host);
         borehead_bearing::client_tick();
@@ -122,8 +130,9 @@ impl Hooks for Mod {
         lasers::resolve(&*host);
     }
 
-    fn submit_custom_geometry(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
+    fn submit_custom_geometry(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
         lasers::render(e);
+        linked_typewriter::outline(host, e);
         spring::render(e, e.view.partial_tick);
         merging_glue::render(e, e.view.partial_tick);
     }
@@ -140,18 +149,19 @@ impl Hooks for Mod {
         altitude_sensor::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
         nameplate::render(host, e.draw, e.screen.mouse);
         link_receivers::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
+        typewriter_ui::render(host, e.draw, e.screen.mouse, e.screen.partial_tick);
     }
 
     fn screen_mouse_button_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonPressedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::button(host, e.screen.mouse, false) || link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, false) || typewriter_ui::button(host, e.screen.mouse, false) || link_receivers::button(host, e.screen.mouse, false) || altitude_sensor::button(host, e.screen.mouse, false) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_button_released_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseButtonReleasedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::button(host, e.screen.mouse, true) || link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::button(host, e.screen.mouse, true) || typewriter_ui::button(host, e.screen.mouse, true) || link_receivers::button(host, e.screen.mouse, true) || altitude_sensor::button(host, e.screen.mouse, true) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_scrolled_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseScrolledPreEvent<'_>) -> mod_api::Flow {
-        if link_receivers::scroll(host, e.screen.mouse, e.scroll[1]) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if typewriter_ui::scroll(host, e.scroll[1]) || link_receivers::scroll(host, e.screen.mouse, e.scroll[1]) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_mouse_moved_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenMouseMovedPreEvent<'_>) -> mod_api::Flow {
@@ -160,7 +170,7 @@ impl Hooks for Mod {
     }
 
     fn screen_key_pressed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenKeyPressedPreEvent<'_>) -> mod_api::Flow {
-        if nameplate::key(host, e.key, e.modifiers) || link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
+        if nameplate::key(host, e.key, e.modifiers) || typewriter_ui::key(host, e.key) || link_receivers::key(host, e.key) || altitude_sensor::key(host, e.key) { mod_api::Flow::Cancel } else { mod_api::Flow::Continue }
     }
 
     fn screen_char_typed_pre(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenCharTypedPreEvent<'_>) -> mod_api::Flow {
@@ -170,6 +180,23 @@ impl Hooks for Mod {
     fn movement_input(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::MovementInputEvent) {
         handle::input(e);
         blend::input(host, e);
+        linked_typewriter::movement(e);
+    }
+
+    fn input_key(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::InputKeyEvent<'_>) {
+        linked_typewriter::input_key(host, e.key, e.action);
+    }
+
+    fn key_mapping_pre(&self, _: &mut dyn mod_api::ClientHost, e: &mut mod_api::KeyMappingPreEvent<'_>) -> mod_api::Flow {
+        linked_typewriter::mapping(e.mapping, e.pressed)
+    }
+
+    fn screen_opening(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::ScreenOpeningEvent<'_>) -> Option<mod_api::ScreenOpening> {
+        linked_typewriter::keeps_playing(e.new.id).then_some(mod_api::ScreenOpening::Cancel)
+    }
+
+    fn render_gui_post(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::RenderGuiPostEvent<'_>) {
+        linked_typewriter::hud(host, e.draw);
     }
 
     fn play_sound(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::PlaySoundEvent<'_>) {
@@ -239,8 +266,12 @@ impl Hooks for Mod {
 
     fn right_click_block(&self, mut host: mod_api::HostSide, e: &mut mod_api::RightClickBlockEvent<'_>) -> mod_api::Flow {
         if let mod_api::HostSide::Client(host) = &mut host
-            && (altitude_sensor::click(&mut **host, e.click) || link_receivers::click(&mut **host, e.click) || nameplate::open(&mut **host, e.click))
+            && (linked_typewriter::click(&mut **host, e.click) || altitude_sensor::click(&mut **host, e.click) || link_receivers::click(&mut **host, e.click) || nameplate::open(&mut **host, e.click))
         {
+            *e.cancellation_result = mod_api::InteractionResult::Success;
+            return mod_api::Flow::Cancel;
+        }
+        if let mod_api::HostSide::Server(host) = &host && linked_typewriter::copied(&**host, e.click) {
             *e.cancellation_result = mod_api::InteractionResult::Success;
             return mod_api::Flow::Cancel;
         }
@@ -263,11 +294,13 @@ impl Hooks for Mod {
         steering_wheel::unload(e.dimension);
         torsion_spring::unload(e.dimension);
         link_receivers::unload(e.dimension);
+        transmit::unload(e.dimension);
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
         borehead_bearing::unload(e.dimension);
         auger::unload(e.dimension);
         docking_connector::unload(e.dimension);
+        linked_typewriter::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);

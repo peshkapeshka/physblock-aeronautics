@@ -40,6 +40,7 @@
 * `src/borehead_bearing.rs`, `src/dig.rs` — `BoreheadBearingBlock(Entity)`, `BoreheadBearingContraption`, `BoreheadAttachedStorage`, `MultiMiningManager` Create Offroad.
 * `src/auger.rs` — `AugerShaftBlock(Entity)`, `AugerCogBlock`, `AugerDistributor`, `AugerShaftRenderer` и миксины буров и пил Create Simulated.
 * `src/docking_connector.rs` — `DockingConnectorBlock(Entity)`, `DockingConnectorPair`, `PairedDockingConnectorBlock`, `DockingConnectorRenderer`, `DockingConnector*Inventory`, `DockingConnectorTank`, `DockingConnectorDisplaySource` Create Simulated.
+* `src/linked_typewriter.rs`, `src/typewriter_ui.rs`, `src/keys.rs` — `LinkedTypewriterBlock(Entity)`, `LinkedTypewriterEntries`, `LinkedTypewriterInteractionHandler`, `LinkedTypewriterItem*`, `LinkedTypewriterRenderer`, `LinkedTypewriterScreen`, `KeyEditorScreen`, `EntryModifierScreen` Create Simulated; `src/transmit.rs` — передача частот по образцу `RedstoneLinkNetworkHandler` Create.
 * `src/rockcutting_wheel.rs` — `RockCuttingWheelBlock(Entity)`, `RockCuttingWheelActor`, `RockCuttingWheelRenderer` Create Offroad.
 * `data/` — рецепты, теги и добыча тех же модов.
 
