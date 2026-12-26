@@ -10,6 +10,7 @@ use mod_api::{
     Transaction,
 };
 use physblock::api::bodies::{self, Bodies};
+use physblock::api::arm::{self, ArmPoint};
 use physblock::api::{State, clicks, display, draw, wrench};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard};
@@ -85,6 +86,8 @@ pub fn register(r: &mut dyn Registrar) {
     }
     wrench::allow(ID);
     clicks::takes(ID, |_, held| guides(held));
+    // `NavTablePoint` — `DepotPoint`: берёт и кладёт, к подставке на 14/16.
+    arm::point(ID, |_| Some(ArmPoint::top().target([0.5, 0.875, 0.5])));
     display::choice(
         ID,
         "simulated.display_source.navigation_table.data",

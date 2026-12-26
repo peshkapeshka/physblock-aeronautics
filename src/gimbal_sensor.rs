@@ -177,7 +177,7 @@ const STILL: [Vec3; 3] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
 const INERTIA: Vec3 = [110.0, 110.0, 34.0];
 const DAMPING: f64 = 0.2;
 
-fn random() -> f64 {
+pub(crate) fn random() -> f64 {
     thread_local!(static SEED: Cell<u64> = const { Cell::new(0x9E37_79B9_7F4A_7C15) });
     SEED.with(|s| {
         let mut v = s.get();

@@ -48,6 +48,7 @@
   окно, рисунок постройки, стрелки и виды сил (`DiagramEntity`, `DiagramScreen`, `DiagramStickyNote`, `ForceGroups`).
 * `src/tips.rs` — `ItemDescription`, `KineticStats`, `TooltipHelper` Create; `KineticStatsMixin`, `BlockPropertiesTooltip` Create Simulated.
 * `src/end_sea.rs` — `EndSeaPhysics` Create Simulated.
+* `src/music.rs` — `CustomSituationalMusic`, `AeroSituationalMusic`, `MinecraftMixin` Create Aeronautics.
 * `tools/gen_ponder.py`, `assets/physblock_aeronautics/ponder/` — обучающие сцены Create Simulated, Aeronautics и Offroad:
   шаги и отметки из `*Scenes`, `*PonderScenes`, `*PonderTags`, `BearingSlowdownController`. Постройки и тексты берутся
   из jar этих модов.

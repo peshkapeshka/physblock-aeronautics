@@ -7,7 +7,7 @@ use mod_api::{
     ClipFluid, Compound, Host, InteractionResult, LevelRef, Registrar, ServerHost, SoundSource, Tag,
 };
 use physblock::api::bodies::{self, Bodies};
-use physblock::api::{State, contraptions, goggles, heat, values, wrench};
+use physblock::api::{State, contraptions, display, goggles, heat, values, wrench};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
@@ -36,6 +36,21 @@ pub fn register(r: &mut dyn Registrar) {
     contraptions::BlockRules::new().attached_to(|_, side| side == mod_api::Direction::Down).register(VENT);
     for id in [BURNER, VENT] {
         wrench::allow(id);
+        display::choice(
+            id,
+            "aeronautics.display_source.lifting_gas.data",
+            "GasDataSelection",
+            &["aeronautics.display_source.lifting_gas.volume", "aeronautics.display_source.lifting_gas.total_lift"],
+            |_, level, pos, chosen| {
+                let worlds = lock(&AIR);
+                let held = worlds.get(level.dimension_id()).and_then(|a| a.balloons.iter().find(|h| h.sources.contains(&pos)));
+                Some(match held.map(|h| &h.balloon) {
+                    None => "No Balloon above".into(),
+                    Some(b) if chosen == 1 => crate::portable_engine::number(b.lift),
+                    Some(b) => display_bar(b.filled + b.change, b.target, b.graph.capacity() as f64),
+                })
+            },
+        );
         goggles::info(id, tooltip);
     }
     for (id, min, max, step, slot) in [(BURNER, 5, BURNER_MAX, 5, burner_slot as values::Slot), (VENT, 50, VENT_MAX, 50, vent_slot)] {
@@ -433,6 +448,16 @@ fn tooltip(host: &dyn ClientHost, target: &goggles::Target<'_>, tip: &mut goggle
     tip.spans(1, row("aeronautics.lifting_gas.balloon_volume", &[], cubic(format!("{volume:.0}"))));
 }
 
+/// `GasDisplaySource.barComponent`: пятнадцать клеток табло — заполнено, осталось до цели (саму цель не считают).
+fn display_bar(filled: f64, target: f64, capacity: f64) -> String {
+    const TOTAL: f64 = 15.0;
+    let cells = |v: f64| if capacity > 0.0 { (TOTAL * v / capacity).ceil() as i32 } else { 0 };
+    let (amount, target) = (cells(filled).clamp(0, TOTAL as i32), cells(target));
+    let lower = amount.min(target - 1);
+    let part = |n: i32, c: &str, color: &str| format!("{{\"text\":\"{}\",\"color\":\"{color}\"}}", c.repeat(n.max(0) as usize));
+    format!("[\"\",{},{}]", part(lower, "█", "dark_aqua"), part(target - lower - 1, "▒", "dark_gray"))
+}
+
 /// `barComponent`: 30 чёрточек, золотая — цель.
 fn bar(filled: f64, target: f64) -> Vec<(String, u32)> {
     const TOTAL: i32 = 30;
@@ -620,6 +645,20 @@ impl BlockPart for Vent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn display_bar_leaves_the_goal_out() {
+        let blocks = |f, t| {
+            let s = display_bar(f, t, 30.0);
+            ["█", "▒"].map(|c| s.matches(c).count())
+        };
+        assert_eq!(blocks(0.0, 0.0), [0, 0]);
+        assert_eq!(blocks(0.0, 30.0), [0, 14]);
+        assert_eq!(blocks(15.0, 30.0), [8, 6]);
+        assert_eq!(blocks(30.0, 30.0), [14, 0]);
+        assert_eq!(blocks(30.0, 10.0), [4, 0]);
+        assert!(display_bar(1.0, 1.0, 0.0).contains("dark_aqua"));
+    }
 
     #[test]
     fn bar_is_always_thirty_wide() {

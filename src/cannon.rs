@@ -61,7 +61,8 @@ pub fn register(r: &mut dyn Registrar) {
     for m in [BARREL, BELLOW, COG] {
         draw::load_model(m);
     }
-    arm::point(ID, |_| Some(ArmPoint::top().deposit_only()));
+    // `ArmInteractionPoint` без своей точки целится в середину блока.
+    arm::point(ID, |_| Some(ArmPoint::top().deposit_only().target([0.5; 3])));
     clicks::takes(ID, |_, held| potato::ammo(held).is_some());
     goggles::info(ID, tooltip);
     bodies::on_tick(tick);

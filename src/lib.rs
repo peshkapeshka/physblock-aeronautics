@@ -32,6 +32,7 @@ mod sky;
 mod slowdown;
 mod spring;
 mod merging_glue;
+mod music;
 mod nameplate;
 mod smart_propeller;
 mod staff_client;
@@ -108,6 +109,7 @@ impl Hooks for Mod {
         plunger_client::register(r);
         merging_glue::register(r);
         nameplate::register(r);
+        music::register(r);
         diagram::register(r);
     }
 
@@ -145,6 +147,18 @@ impl Hooks for Mod {
 
     fn register_render_pipelines(&self, _cx: &RegistrationContext, e: &mut mod_api::RegisterRenderPipelinesEvent<'_>) {
         lasers::pipelines(e);
+    }
+
+    fn client_player_logging_out(&self, _: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientPlayerLoggingOutEvent) {
+        music::clear_client();
+    }
+
+    fn living_model_posed(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::LivingModelPosedEvent<'_>) {
+        handle::pose(e);
+    }
+
+    fn music(&self, host: &dyn mod_api::ClientHost, e: &mut mod_api::MusicEvent<'_>) {
+        music::choose(host, e.music);
     }
 
     fn client_setup(&self, host: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientSetupEvent) {
@@ -347,6 +361,7 @@ impl Hooks for Mod {
     fn level_unload(&self, _host: &mut dyn mod_api::ServerHost, e: &mut mod_api::LevelUnloadEvent<'_>) {
         forces::unload(e.dimension);
         end_sea::unload(e.dimension);
+        music::unload(e.dimension);
         levitite::unload(e.dimension);
         sky::unload(e.dimension);
         altitude_sensor::unload(e.dimension);

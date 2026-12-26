@@ -18,7 +18,7 @@ const NEAR: u64 = 32;
 const FAR: u64 = 4096;
 
 #[derive(Default)]
-struct Known {
+pub(crate) struct Known {
     ids: BTreeSet<u64>,
     top: u64,
     ticks: u64,
@@ -28,9 +28,18 @@ static KNOWN: Mutex<Option<HashMap<String, Known>>> = Mutex::new(None);
 
 impl Known {
     /// Живые тела; новые ищутся за самым большим из известных номеров.
-    fn turn(&mut self, alive: impl Fn(u64) -> bool) -> Vec<u64> {
-        self.ids.retain(|id| alive(*id));
+    pub fn turn(&mut self, alive: impl Fn(u64) -> bool) -> Vec<u64> {
         let reach = if self.ticks.is_multiple_of(20) { FAR } else { NEAR };
+        self.search(reach, alive)
+    }
+
+    /// То же для тех, кто ищет реже: каждый раз далеко.
+    pub fn turn_far(&mut self, alive: impl Fn(u64) -> bool) -> Vec<u64> {
+        self.search(FAR, alive)
+    }
+
+    fn search(&mut self, reach: u64, alive: impl Fn(u64) -> bool) -> Vec<u64> {
+        self.ids.retain(|id| alive(*id));
         self.ticks += 1;
         let mut id = self.top + 1;
         while id <= self.top + reach {

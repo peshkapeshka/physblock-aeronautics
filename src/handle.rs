@@ -2,7 +2,7 @@
 //! постройку за собой. Поведение — как у `HandleBlock(Entity)`, `ClientHandleHandler`,
 //! `UpdatePlayerUsingHandlePacket` Create Simulated (MIT), `THIRD_PARTY_NOTICES.md`.
 
-use mod_api::{BlockPart, BlockState, ClientHost, NeighbourUpdate, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, ToServer};
+use mod_api::{BlockPart, BlockState, ClientHost, NeighbourUpdate, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, ToClient, ToServer};
 use physblock::api::bodies::{self, Bodies, TICK};
 use crate::materials::{self, Material};
 use physblock::api::contraptions::BlockRules;
@@ -35,6 +35,12 @@ struct Message {
     stop: bool,
 }
 
+/// Кто в измерении держится за ручки (`ClientboundPlayersHoldingHandlePacket`), по номерам сущностей.
+#[derive(PayloadCodec)]
+struct Hanging {
+    players: Vec<i32>,
+}
+
 struct Holder {
     player: PlayerRef,
     range: f64,
@@ -53,6 +59,10 @@ struct Grip {
     range: f64,
     moving: bool,
 }
+
+static HANGING: OnceLock<ToClient<Hanging>> = OnceLock::new();
+/// Кого рисовать с поднятыми руками и сколько ещё тиков верить этому списку.
+static SHOWN: Mutex<(Vec<u32>, u8)> = Mutex::new((Vec::new(), 0));
 
 static GRIP: Mutex<Option<Grip>> = Mutex::new(None);
 /// Вперёд и назад.
@@ -91,6 +101,11 @@ pub fn register(r: &mut dyn Registrar) {
         Ok(())
     });
     let _ = TO_SERVER.set(token);
+    let token = view.play_to_client_typed::<Hanging>(PayloadId("physblock_aeronautics:hanging".into()), |msg, _| {
+        *lock(&SHOWN) = (msg.players.iter().map(|&i| i as u32).collect(), 30);
+        Ok(())
+    });
+    let _ = HANGING.set(token);
     bodies::on_tick(tick);
 }
 
@@ -158,7 +173,15 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
         }
     }
     all.retain(|_, l| !l.is_empty());
+    let players: Vec<i32> = all.iter().filter(|((d, _), _)| d == dim).flat_map(|(_, l)| l).map(|h| h.player.entity().id() as i32).collect();
     drop(all);
+    // Повтор раз в полсекунды — для тех, кто только что вошёл.
+    let again = !players.is_empty() && b.level.game_time(&*host).is_some_and(|t| t % 10 == 0);
+    if (again || !touched.is_empty())
+        && let Some(token) = HANGING.get()
+    {
+        let _ = token.send_in_level(host, b.level, &Hanging { players });
+    }
     for pos in touched {
         if let Some(s) = b.level.block_state(&*host, pos) {
             let _ = b.level.update_neighbors(host, pos, s, NeighbourUpdate::OutputSignal);
@@ -272,6 +295,28 @@ impl hold::Hold for Handle {
     }
 }
 
+/// `PlayerHoldingHandleRenderer.setHangingPose`: повороты левой и правой руки (x, y, z) у головы,
+/// наклонённой на `head`. Наклон правой по z оригинал не трогает.
+fn raised(head: f32) -> [(f32, f32, Option<f32>); 2] {
+    let up = (-80f32).to_radians() + head;
+    [(up, 15f32.to_radians(), Some(0.0)), (up, (-15f32).to_radians(), None)]
+}
+
+/// Висящего на ручке игрока видно с поднятыми руками.
+pub fn pose(e: &mut mod_api::LivingModelPosedEvent<'_>) {
+    // Броня позируется вслед за телом: `HumanoidModelMixin` тоже правит каждую модель.
+    if !e.layer.starts_with("minecraft:player") || !lock(&SHOWN).0.contains(&e.entity.id) {
+        return;
+    }
+    let Some(head) = e.model.pose_by_name("head").map(|h| h.x_rot) else { return };
+    for (name, (x, y, z)) in ["left_arm", "right_arm"].into_iter().zip(raised(head)) {
+        if let Some(mut arm) = e.model.pose_by_name(name) {
+            (arm.x_rot, arm.y_rot, arm.z_rot) = (x, y, z.unwrap_or(arm.z_rot));
+            e.model.set_pose_by_name(name, arm);
+        }
+    }
+}
+
 /// Толчок, который подтягивает глаза игрока к точке под ручкой.
 fn hang(bar: V, eye: V, look: V, velocity: V, range: f64) -> V {
     let back = range * 0.4 + (-look[1]).max(0.0);
@@ -286,6 +331,13 @@ pub fn input(e: &mod_api::MovementInputEvent) {
 }
 
 pub fn client_tick(host: &mut dyn ClientHost) {
+    {
+        let mut shown = lock(&SHOWN);
+        shown.1 = shown.1.saturating_sub(1);
+        if shown.1 == 0 {
+            shown.0.clear();
+        }
+    }
     let grip = *lock(&GRIP);
     if let Some(g) = grip
         && let Some(player) = host.local_player()
@@ -338,6 +390,13 @@ mod tests {
             assert!(at.abs() < 0.01, "{mass}: {at}");
         }
         assert_eq!(spring(9.0, 0.0, 0.001, STIFFNESS, DAMPING), -FORCE * TICK);
+    }
+
+    #[test]
+    fn arms_go_up_and_follow_the_head() {
+        let [left, right] = raised(0.0);
+        assert!(left.0 < -1.3 && left.0 == right.0 && left.1 == -right.1 && left.2 == Some(0.0) && right.2.is_none());
+        assert!((raised(0.5)[0].0 - left.0 - 0.5).abs() < 1e-6);
     }
 
     #[test]

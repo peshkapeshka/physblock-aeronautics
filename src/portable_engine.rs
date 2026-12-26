@@ -10,6 +10,7 @@ use mod_api::{
 };
 use physblock::api::kinetics::{self, KineticBlock};
 use physblock::api::values::Modes;
+use physblock::api::arm::{self, ArmPoint};
 use physblock::api::{State, clicks, display, draw, goggles, heat};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
@@ -105,6 +106,8 @@ pub fn register(r: &mut dyn Registrar) {
             .register(&id);
         clicks::takes(&id, |_, held| held != "create:wrench" && held != "minecraft:air");
         goggles::info(&id, tooltip);
+        // `PortableEngineInteractionPoint` — `DepotPoint`.
+        arm::point(&id, |_| Some(ArmPoint::top().target([0.5, 0.875, 0.5])));
         display::choice(
             &id,
             "simulated.display_source.portable_engine.data",
@@ -123,7 +126,7 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-fn number(v: f64) -> String {
+pub(crate) fn number(v: f64) -> String {
     let s = format!("{v:.2}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
