@@ -221,10 +221,12 @@ fn place(host: &mut dyn ServerHost, b: &Bodies<'_>, player: PlayerRef, m: &Place
     let living = LivingRef::new(player.entity());
     let hand = if m.off_hand { Hand::Off } else { Hand::Main };
     let stack = living.hand_item(&*host, hand).filter(|s| s.item().id(&*host).as_str() == ID)?;
-    let far = apart(b, a, z);
+    // Клетки ещё пустые и ничьи: постройку знает блок-опора.
+    let [from, to] = [(ends[0].0, a), (ends[1].0, z)].map(|(support, p)| in_world(b, b.at(support), middle(p)));
+    let far = distance(from, to);
     let eye = player.entity().eye_position(&*host)?;
     let reach = living.attribute_value(&*host, "minecraft:block_interaction_range").unwrap_or(4.5) + 5.0;
-    if a == z || far > LONGEST + 1.0 || distance(eye, in_world(b, b.at(z), middle(z))) > reach {
+    if a == z || far > LONGEST + 1.0 || distance(eye, to) > reach {
         return None;
     }
     for ((support, face), p) in ends.into_iter().zip([a, z]) {
