@@ -5,6 +5,14 @@ Simulated и Offroad, которых нет в самом physblock. Неофи�
 `THIRD_PARTY_NOTICES.md`. Модели, текстуры и звуки не хранятся здесь: они берутся из официальных jar, которые
 подключает physblock. Копировать их в репозиторий нельзя.
 
+## Если здесь только `physblock-aeronautics.bundle`
+
+Это весь репозиторий git одним файлом, пока на ПК автора нет ключа для `git push`:
+
+```bash
+git clone -b main physblock-aeronautics.bundle physblock-aeronautics
+```
+
 ## Что нужно
 
 * physblock **0.1.4 из ветки `main`** (номер версии не менялся, готовый пакет 0.1.4 не подойдёт: аддону нужны новые
