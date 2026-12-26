@@ -2,6 +2,7 @@
 //! Откуда что перенесено — `THIRD_PARTY_NOTICES.md`.
 
 mod altitude_sensor;
+mod anchor;
 mod auger;
 mod balloon;
 mod blend;
@@ -10,6 +11,7 @@ mod cannon;
 mod counters;
 mod crystal;
 mod dig;
+mod docking_connector;
 mod envelope;
 mod gas_fx;
 mod gearshift;
@@ -76,6 +78,7 @@ impl Hooks for Mod {
         rockcutting_wheel::register(r);
         borehead_bearing::register(r);
         auger::register(r);
+        docking_connector::register(r);
         merging_glue::register(r);
         nameplate::register(r);
     }
@@ -264,6 +267,7 @@ impl Hooks for Mod {
         spring::unload(e.dimension);
         borehead_bearing::unload(e.dimension);
         auger::unload(e.dimension);
+        docking_connector::unload(e.dimension);
         merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);

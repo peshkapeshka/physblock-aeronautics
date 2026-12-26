@@ -254,6 +254,11 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
     }
 }
 
+/// Имя постройки, если его дала табличка.
+pub fn body_name(dim: &str, body: u64) -> Option<String> {
+    lock(&WORLDS).get(dim)?.names.get(&body).cloned()
+}
+
 struct Part;
 
 #[horizon_part]
