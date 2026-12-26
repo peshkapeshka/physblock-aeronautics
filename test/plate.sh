@@ -1,13 +1,18 @@
-#!/bin/bash
-# Именные таблички: ряд, окно, ввод, краска, свечение, постройка
+# Табличка: окно имени, общее имя ряда, буфер обмена на второй ряд, соты
 P=${AERO_TMP:?рабочая папка}; cd $P; A=physblock_aeronautics
-q(){ timeout 10 ./c.sh command "$1" | sed 's/.*"chat":\[\(.*\)\],"ok.*/\1/' | cut -c1-${2:-300}; }
+q(){ timeout 10 ./c.sh command "$1" | sed 's/.*"chat":\[\(.*\)\],"ok.*/\1/' | cut -c1-${2:-260}; }
+b(){ ./c.sh mouse $1 down >/dev/null; sleep .1; ./c.sh mouse $1 up >/dev/null; sleep .4; }
 shot(){ ./c.sh screenshot $P/$1.png >/dev/null; }
-rc(){ ./c.sh look-at $1 $2 $3 >/dev/null; sleep .3; ./c.sh mouse right down >/dev/null; sleep .1; ./c.sh mouse right up >/dev/null; sleep .5; }
-for k in "time set day" "physblock purge" "gamemode creative @s" "clear @s" "fill 97 141 97 118 155 111 air" "kill @e[type=item]" "tp @s 104.5 142 101.5 0 0" "fill 103 142 105 105 144 105 stone" "item replace entity @s weapon.mainhand with $A:white_nameplate 8"; do q "$k" >/dev/null; done; sleep .8
-rc 104.5 143.5 105; rc 104.2 143.5 104.8; rc 104.8 143.5 104.8; q "item replace entity @s weapon.mainhand with air" >/dev/null; sleep .4; rc 104.5 143.5 104.8; shot n1
-./c.sh type "Seagull 7" >/dev/null; sleep .4; shot n2; ./c.sh key escape tap >/dev/null; sleep 1; shot n3
-for x in 103 104 105; do echo "$x: $(q "data get block $x 143 104" 300) $(q "execute if block $x 143 104 $A:white_nameplate[position=middle]")"; done
-q "item replace entity @s weapon.mainhand with red_dye" >/dev/null; sleep .4; rc 104.5 143.5 104.8; q "item replace entity @s weapon.mainhand with glow_ink_sac" >/dev/null; sleep .4; rc 103.5 143.5 104.8; sleep .5; shot n4
-q "tp @s 104.5 142 100.5 0 0" >/dev/null; q "physblock assemble 103 142 104 105 144 105"; sleep 2; shot n5
-grep -c panicked game.out; magick n1.png n2.png n3.png +append a_.png; magick n4.png n5.png +append b_.png; magick a_.png b_.png -append -resize 1800x n.png
+at(){ ./c.sh look-at $1 $2 $3 >/dev/null; sleep .3; }
+ui(){ ./c.sh ui | grep -o '"screen":"[^"]*"'; }
+# убрать старые вантузы: сброс присев
+q "physblock purge" >/dev/null; q "gamemode creative @s" >/dev/null; q "clear @s" >/dev/null; q "item replace entity @s hotbar.0 with $A:plunger_launcher" >/dev/null; ./c.sh key 1 tap >/dev/null; sleep .4; ./c.sh key lshift down >/dev/null; sleep .2; b right; ./c.sh key lshift up >/dev/null
+for k in "fill 97 141 97 118 155 111 air" "tp @s 104.5 141 106.8 180 10" "fill 102 141 102 107 143 103 oak_planks" "item replace entity @s hotbar.1 with $A:red_nameplate 9" "item replace entity @s hotbar.2 with create:clipboard" "item replace entity @s hotbar.3 with minecraft:honeycomb 9" "item replace entity @s hotbar.0 with $A:blue_nameplate 9"; do q "$k" >/dev/null; done; sleep .5
+./c.sh key 2 tap >/dev/null; sleep .2; at 103.5 142.5 104; b right; at 104.5 142.5 104; b right; at 105.5 142.5 104; b right; ./c.sh key 1 tap >/dev/null; sleep .2; at 104.5 141.5 104; b right
+q "physblock assemble 102 141 102 107 143 104"; ./c.sh key 5 tap >/dev/null; sleep 1.5
+at 104.5 142.5 104; b right; sleep .4; echo "имя: $(ui)"; ./c.sh type "Aurora" | cut -c1-120; sleep .3; shot p0; ./c.sh click-at 235 280 >/dev/null; sleep .8; echo "после Готово: $(ui)"; shot p1
+# буфер: левой копирует, правой вставляет
+./c.sh key 3 tap >/dev/null; sleep .3; at 104.5 142.5 104; b right; sleep .3; shot p2; echo "буфер: $(q 'data get entity @s SelectedItem' 500)"
+at 104.5 141.5 104; b left; sleep .7; shot p3
+./c.sh key 4 tap >/dev/null; sleep .3; at 104.5 142.5 104; b right; sleep .4; ./c.sh key 5 tap >/dev/null; sleep .2; b right; sleep .3; echo "после сот окно не должно открыться: $(ui)"; shot p4; echo "соты: $(q 'clear @s minecraft:honeycomb 0')"
+grep -c panicked game.out; magick p0.png p1.png p2.png +append a_.png; magick p3.png p4.png +append b_.png; magick a_.png b_.png -append -resize 1800x p.png
