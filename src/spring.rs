@@ -722,8 +722,10 @@ pub(crate) fn aimed(host: &dyn ClientHost) -> Option<(Pos, Direction)> {
     Some((hit.block, side_of(hit.face)?))
 }
 
-/// Падающие пружины в этом тике: скорость вниз и сколько уже пролетели.
+/// Падающие пружины в этом тике: скорость вниз и высота до него.
 static FALLING: Mutex<Vec<(u32, f64, f64)>> = Mutex::new(Vec::new());
+/// Сколько уже пролетела каждая (`fallDistance`: у предметов Horizon его не отдаёт).
+static FALLS: LazyLock<Mutex<HashMap<u32, f64>>> = LazyLock::new(Default::default);
 const ITEM_GRAVITY: f64 = 0.04;
 const ITEM_DRAG: f64 = 0.98;
 
@@ -736,8 +738,8 @@ pub fn before_item(host: &dyn Host, kind: &str, id: u32) {
     if !host.item_entity(entity).and_then(|i| i.stack(host)).is_some_and(|s| s.item().id(host).as_str() == ID) {
         return;
     }
-    if let Some(v) = entity.velocity(host) {
-        lock(&FALLING).push((id, v[1], entity.fall_distance(host).unwrap_or(0.0)));
+    if let (Some(v), Some(at)) = (entity.velocity(host), entity.position(host)) {
+        lock(&FALLING).push((id, v[1], at[1]));
     }
 }
 
@@ -752,14 +754,26 @@ pub fn after_item(host: &mut dyn ServerHost, kind: &str, id: u32) {
     if kind != "minecraft:item" {
         return;
     }
-    let Some((_, before, fallen)) = lock(&FALLING).extract_if(.., |x| x.0 == id).last() else { return };
-    let Some(entity) = host.entity(id) else { return };
+    let Some((_, before, high)) = lock(&FALLING).extract_if(.., |x| x.0 == id).last() else { return };
+    let entity = host.entity(id);
+    let low = entity.and_then(|e| e.position(&*host)).map(|at| at[1]);
+    let (Some(entity), Some(low)) = (entity, low) else {
+        lock(&FALLS).remove(&id);
+        return;
+    };
+    let fallen = lock(&FALLS).remove(&id).unwrap_or(0.0) + (high - low).max(0.0);
     if entity.on_ground(&*host) != Some(true) {
+        let mut falls = lock(&FALLS);
+        // Выгруженные в полёте не копятся.
+        if falls.len() > 256 {
+            falls.retain(|id, _| host.entity(*id).is_some());
+        }
+        falls.insert(id, fallen);
         return;
     }
     let (Some(v), Some(up)) = (entity.velocity(&*host), bounce(before)) else { return };
     let _ = entity.set_velocity(host, [v[0], up, v[2]]);
-    if fallen - before >= 128.0
+    if fallen >= 128.0
         && let Some(player) = host.item_entity(entity).and_then(|i| i.owner(&*host)).and_then(|o| LivingRef::new(o).player(&*host))
     {
         crate::sky::give(host, player, "must_come_up");

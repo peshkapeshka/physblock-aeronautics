@@ -1,9 +1,7 @@
 {
   "type": "create:splashing",
   "ingredients": [
-    {
-      "tag": "physblock_aeronautics:shaftless_envelope"
-    }
+    "#physblock_aeronautics:shaftless_envelope"
   ],
   "results": [
     {

@@ -42,16 +42,15 @@ def own(value):
     return value
 
 def recipe(value):
-    """Обычные рецепты: с 1.21.2 ингредиент — строка `id` или `#тег`."""
-    def item(v):
-        if isinstance(v, list):
-            return [item(x) for x in v]
-        return v.get("item") or "#" + v["tag"]
-    if value["type"].startswith("minecraft:"):
-        if "key" in value:
-            value["key"] = {k: item(v) for k, v in value["key"].items()}
-        if "ingredients" in value:
-            value["ingredients"] = [item(v) for v in value["ingredients"]]
+    """С 1.21.2 ингредиент — строка `id` или `#тег`, у станков Create тоже. Жидкости (`amount`) остаются как есть."""
+    if isinstance(value, list):
+        return [recipe(v) for v in value]
+    if isinstance(value, dict):
+        if set(value) == {"item"}:
+            return value["item"]
+        if set(value) == {"tag"}:
+            return "#" + value["tag"]
+        return {k: recipe(v) for k, v in value.items()}
     return value
 
 def box(*v):
@@ -150,7 +149,7 @@ for name in ("gyroscopic_mechanism", "incomplete_gyroscopic_mechanism"):
         "components": {"minecraft:item_name": {"translate": f"item.simulated.{name}"}}})
     put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"simulated:item/{name}"}})
 put(f"data/{ID}/recipe/sequenced_assembly/gyroscopic_mechanism.json",
-    own(json.loads((sim / "recipe/sequenced_assembly/gyroscopic_mechanism.json").read_text())))
+    recipe(own(json.loads((sim / "recipe/sequenced_assembly/gyroscopic_mechanism.json").read_text()))))
 
 # Левитит. Таблицы добычи у него нет и в оригинале.
 for name in ("levitite", "pearlescent_levitite"):

@@ -72,6 +72,22 @@ fn recipes_name_only_things_we_have() {
     }
 }
 
+/// Станки physblock и верстак понимают только строки: запись `{"item": …}` они молча пропускают.
+#[test]
+fn ingredients_are_written_the_new_way() {
+    fn old(v: &Value) -> bool {
+        match v {
+            Value::Array(a) => a.iter().any(old),
+            Value::Object(o) => (o.len() == 1 && (o.contains_key("item") || o.contains_key("tag"))) || o.values().any(old),
+            _ => false,
+        }
+    }
+    let pack = Pack::open();
+    for r in names(&pack.data.join("recipe")) {
+        assert!(!old(&json(&pack.data.join(format!("recipe/{r}.json")))), "{r}");
+    }
+}
+
 #[test]
 fn recipe_book_opens_real_recipes() {
     let pack = Pack::open();

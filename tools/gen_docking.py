@@ -6,10 +6,10 @@ import ast, json, pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources"
 tree = ast.parse((root / "tools/gen_hot_air.py").read_text())
-tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("loot", "put")]
+tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("loot", "put", "recipe")]
 base = {"root": root, "json": json, "pathlib": pathlib}
 exec(compile(tree, "gen_hot_air.py", "exec"), base)
-put = base["put"]
+put, recipe = base["put"], base["recipe"]
 ID, NAME = "physblock_aeronautics", "docking_connector"
 PAIRED = f"paired_{NAME}"
 
@@ -49,7 +49,7 @@ put(f"assets/{ID}/blockstates/{NAME}.json", read(f"assets/simulated/blockstates/
 put(f"assets/{ID}/blockstates/{PAIRED}.json", read(f"assets/simulated/blockstates/{PAIRED}.json"))
 put(f"data/{ID}/loot_table/blocks/{NAME}.json", read(f"data/simulated/loot_table/blocks/{NAME}.json"))
 put(f"data/{ID}/loot_table/blocks/{PAIRED}.json", {"type": "minecraft:block", "pools": []})
-put(f"data/{ID}/recipe/mechanical_crafting/{NAME}.json", read(f"data/simulated/recipe/mechanical_crafting/{NAME}.json"))
+put(f"data/{ID}/recipe/mechanical_crafting/{NAME}.json", recipe(read(f"data/simulated/recipe/mechanical_crafting/{NAME}.json")))
 
 goal = json.loads((root / f"data/{ID}/advancement/opposite_attract.json").read_text())
 goal["parent"] = f"{ID}:opposite_attract"

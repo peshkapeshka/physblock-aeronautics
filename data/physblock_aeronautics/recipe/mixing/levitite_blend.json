@@ -2,24 +2,12 @@
   "type": "create:mixing",
   "heat_requirement": "heated",
   "ingredients": [
-    {
-      "item": "physblock_aeronautics:end_stone_powder"
-    },
-    {
-      "item": "physblock_aeronautics:end_stone_powder"
-    },
-    {
-      "item": "physblock_aeronautics:end_stone_powder"
-    },
-    {
-      "item": "physblock_aeronautics:end_stone_powder"
-    },
-    {
-      "item": "create:zinc_nugget"
-    },
-    {
-      "item": "create:zinc_nugget"
-    },
+    "physblock_aeronautics:end_stone_powder",
+    "physblock_aeronautics:end_stone_powder",
+    "physblock_aeronautics:end_stone_powder",
+    "physblock_aeronautics:end_stone_powder",
+    "create:zinc_nugget",
+    "create:zinc_nugget",
     {
       "type": "neoforge:tag",
       "amount": 500,

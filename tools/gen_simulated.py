@@ -211,7 +211,7 @@ for c in base.COLORS:
 for name in ("engine_assembly", "incomplete_engine_assembly"):
     put(f"data/{ID}/horizon/item/{name}.json", {"template": "minecraft:paper", "components": {"minecraft:item_name": {"translate": f"item.simulated.{name}"}}})
     put(f"assets/{ID}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"simulated:item/{name}"}})
-put(f"data/{ID}/recipe/sequenced_assembly/engine_assembly.json", own(json.loads((sim / "data/simulated/recipe/sequenced_assembly/engine_assembly.json").read_text())))
+put(f"data/{ID}/recipe/sequenced_assembly/engine_assembly.json", recipe(own(json.loads((sim / "data/simulated/recipe/sequenced_assembly/engine_assembly.json").read_text()))))
 
 block("spring", {
     "template": "minecraft:stone", "properties": {"occludes": False, "sounds": "minecraft:netherite_block"},
