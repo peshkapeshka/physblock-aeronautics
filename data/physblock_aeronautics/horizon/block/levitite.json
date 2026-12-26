@@ -4,7 +4,11 @@
     "hardness": 7.0,
     "explosion_resistance": 20.0,
     "light": 10,
-    "sounds": "minecraft:amethyst_block"
+    "sounds": "minecraft:amethyst_block",
+    "requires_tool": false,
+    "instrument": "HARP",
+    "ignited_by_lava": false,
+    "map_color": 0
   },
   "components": {
     "minecraft:item_name": {

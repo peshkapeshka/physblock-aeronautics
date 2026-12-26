@@ -4,7 +4,12 @@
     "hardness": 1.5,
     "explosion_resistance": 6.0,
     "requires_tool": true,
-    "occludes": false
+    "occludes": false,
+    "sounds": "minecraft:stone",
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "map_color": 11,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {

@@ -13,6 +13,7 @@ pub const COLORS: [&str; 16] = [
 ];
 const SHAFT: &str = "_envelope_encased_shaft";
 const PLAIN: &str = "_envelope";
+const HIT: &str = "aeronautics:block.envelope.hit";
 /// Сопротивление воздуха одного блока.
 pub const AIR_DRAG: f64 = 0.33;
 
@@ -114,6 +115,22 @@ impl BlockPart for Envelope {
         Some(InteractionResult::SuccessServer)
     }
 
+    /// Рвётся и ставится своим звуком, шаги и падение — как у шерсти.
+    fn sound_type(&self, _: &dyn mod_api::LoopContext, e: &mut mod_api::SoundTypeEvent<'_>) {
+        e.sound.break_sound = "aeronautics:block.envelope.break".into();
+        e.sound.place = "aeronautics:block.envelope.place".into();
+        e.sound.hit = HIT.into();
+    }
+
+    /// Звук удара игра берёт у самого состояния, `sound_type` для него не спрашивают.
+    fn play_hit_sound(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::PlayHitSoundEvent) -> mod_api::Flow {
+        let at = [e.pos.x, e.pos.y, e.pos.z].map(|v| f64::from(v) + 0.5);
+        match host.play_local_sound(&mod_api::SoundPlay::at(HIT, SoundSource::Blocks, at).with_volume(0.25).with_pitch(0.5), 0) {
+            Some(_) => mod_api::Flow::Cancel,
+            None => mod_api::Flow::Continue,
+        }
+    }
+
     fn fall_on(&self, _level: &mut dyn LevelRandomHost, e: &mut mod_api::FallOnEvent<'_>) {
         e.damage = 0.0;
     }
@@ -134,6 +151,14 @@ struct Shafted;
 
 #[mod_api::horizon_part]
 impl BlockPart for Shafted {
+    fn sound_type(&self, context: &dyn mod_api::LoopContext, e: &mut mod_api::SoundTypeEvent<'_>) {
+        Envelope.sound_type(context, e);
+    }
+
+    fn play_hit_sound(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::PlayHitSoundEvent) -> mod_api::Flow {
+        Envelope.play_hit_sound(host, e)
+    }
+
     fn use_item_on(&self, host: &mut dyn ServerHost, e: &mut mod_api::UseItemOnEvent<'_>) -> Option<InteractionResult> {
         Envelope.use_item_on(host, e)
     }

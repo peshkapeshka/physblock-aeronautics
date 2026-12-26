@@ -7,7 +7,11 @@
     "requires_tool": true,
     "occludes": false,
     "render_shape": "INVISIBLE",
-    "push_reaction": "IMMOVEABLE"
+    "push_reaction": "IMMOVEABLE",
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "map_color": 11,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {

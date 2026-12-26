@@ -116,3 +116,27 @@ fn every_scene_is_listed_and_every_listed_scene_exists() {
     }
     assert_eq!(files, listed);
 }
+
+/// Что блок не назвал, Horizon берёт у образца: камень проводит редстоун и не выпадает без кирки.
+#[test]
+fn blocks_take_nothing_important_from_the_template() {
+    let dir = root().join("data/physblock_aeronautics/horizon/block");
+    let whole = serde_json::json!([[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]]);
+    let numbers = |v: &Value| v.to_string().replace(".0", "");
+    for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+        let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+        if name == "throttle_lever" {
+            continue;
+        }
+        let block = json(&path);
+        let p = &block["properties"];
+        for key in ["requires_tool", "map_color", "ignited_by_lava", "instrument"] {
+            assert!(!p[key].is_null(), "{name}: нет {key}, запусти tools/gen_props.py");
+        }
+        let shapes = &block["shapes"];
+        let mut all = shapes["values"].as_object().into_iter().flat_map(|m| m.values()).chain(shapes.get("default"));
+        if all.any(|s| numbers(s) != numbers(&whole)) {
+            assert_eq!(p["redstone_conductor"], Value::Bool(false), "{name} проводит редстоун");
+        }
+    }
+}

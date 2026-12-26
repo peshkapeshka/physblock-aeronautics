@@ -5,7 +5,11 @@
     "explosion_resistance": 6.0,
     "sounds": "minecraft:netherite_block",
     "requires_tool": true,
-    "occludes": false
+    "occludes": false,
+    "instrument": "BELL",
+    "ignited_by_lava": false,
+    "map_color": 21,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {

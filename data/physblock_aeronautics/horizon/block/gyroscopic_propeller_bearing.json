@@ -4,7 +4,11 @@
     "hardness": 1.5,
     "explosion_resistance": 6.0,
     "occludes": false,
-    "sounds": "minecraft:copper_block"
+    "sounds": "minecraft:copper_block",
+    "requires_tool": true,
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "map_color": 11
   },
   "state_properties": {
     "facing": {

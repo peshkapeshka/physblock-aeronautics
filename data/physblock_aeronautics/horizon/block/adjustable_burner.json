@@ -5,7 +5,11 @@
     "explosion_resistance": 6.0,
     "requires_tool": true,
     "sounds": "minecraft:netherite_block",
-    "occludes": false
+    "occludes": false,
+    "instrument": "BASEDRUM",
+    "ignited_by_lava": false,
+    "map_color": 11,
+    "redstone_conductor": false
   },
   "state_properties": {
     "powered": {

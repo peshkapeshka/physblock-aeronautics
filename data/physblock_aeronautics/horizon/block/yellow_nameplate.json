@@ -4,7 +4,12 @@
     "hardness": 2.0,
     "explosion_resistance": 2.0,
     "sounds": "minecraft:oak_planks",
-    "occludes": false
+    "occludes": false,
+    "requires_tool": false,
+    "instrument": "BASS",
+    "ignited_by_lava": true,
+    "map_color": 34,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {

@@ -5,7 +5,11 @@
     "explosion_resistance": 2.0,
     "sounds": "minecraft:scaffolding",
     "occludes": false,
-    "requires_tool": false
+    "requires_tool": false,
+    "instrument": "BASS",
+    "ignited_by_lava": true,
+    "map_color": 34,
+    "redstone_conductor": false
   },
   "state_properties": {
     "axis": {

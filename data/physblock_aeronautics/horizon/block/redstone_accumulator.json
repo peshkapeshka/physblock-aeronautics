@@ -5,7 +5,11 @@
     "explosion_resistance": 0.0,
     "occludes": false,
     "requires_tool": false,
-    "sounds": "minecraft:stone"
+    "sounds": "minecraft:stone",
+    "instrument": "HARP",
+    "ignited_by_lava": false,
+    "map_color": 0,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {

@@ -4,7 +4,11 @@
     "hardness": 2.0,
     "explosion_resistance": 2.0,
     "sounds": "minecraft:white_wool",
-    "occludes": false
+    "occludes": false,
+    "requires_tool": false,
+    "instrument": "BASS",
+    "ignited_by_lava": true,
+    "map_color": 24
   },
   "components": {
     "minecraft:item_name": {

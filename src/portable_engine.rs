@@ -429,7 +429,7 @@ impl BlockEntityPart for Part {
                 let _ = level.set_block(host, e.pos, new, BlockUpdateFlags::CLIENTS);
             }
             if lit {
-                let _ = level.play_sound(host, "minecraft:item.firecharge.use", at, SoundSource::Blocks, 0.125 + rand() as f32 * 0.125, 0.75 - rand() as f32 * 0.25);
+                let _ = level.play_sound(host, "simulated:block.portable_engine.activate", at, SoundSource::Blocks, 0.125 + rand() as f32 * 0.125, 0.75 - rand() as f32 * 0.25);
                 let flame = KEYS.get().map(|k| k[1]);
                 let from = [0, 1, 2].map(|i| at[i] - f64::from(n[i]) * 0.53 - if i == 1 { 0.1 } else { 0.0 });
                 if let Some(key) = flame {

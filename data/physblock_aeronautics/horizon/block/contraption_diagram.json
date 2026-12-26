@@ -5,7 +5,12 @@
     "explosion_resistance": 0.0,
     "sounds": "minecraft:oak_planks",
     "occludes": false,
-    "push_reaction": "DESTROY"
+    "push_reaction": "DESTROY",
+    "requires_tool": false,
+    "instrument": "HARP",
+    "ignited_by_lava": false,
+    "map_color": 0,
+    "redstone_conductor": false
   },
   "state_properties": {
     "facing": {
