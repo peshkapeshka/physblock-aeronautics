@@ -1,0 +1,107 @@
+{
+  "template": "minecraft:slime_block",
+  "properties": {
+    "occludes": false,
+    "sounds": "minecraft:slime_block",
+    "friction": 0.8,
+    "hardness": 0.0
+  },
+  "state_properties": {
+    "facing": {
+      "type": "enum",
+      "values": [
+        "down",
+        "up",
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    }
+  },
+  "shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "down": [
+        [
+          0.0,
+          0.9375,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "up": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0625,
+          1.0
+        ]
+      ],
+      "north": [
+        [
+          0.0,
+          0.0,
+          0.9375,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "south": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0625
+        ]
+      ],
+      "west": [
+        [
+          0.9375,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "east": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0625,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "collision_shapes": {
+    "properties": [
+      "facing"
+    ],
+    "values": {
+      "down": [],
+      "up": [],
+      "north": [],
+      "south": [],
+      "west": [],
+      "east": []
+    }
+  },
+  "components": {
+    "minecraft:item_name": {
+      "translate": "block.simulated.merging_glue"
+    }
+  }
+}

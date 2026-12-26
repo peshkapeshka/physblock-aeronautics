@@ -22,6 +22,7 @@ mod rockcutting_wheel;
 mod sky;
 mod slowdown;
 mod spring;
+mod merging_glue;
 mod nameplate;
 mod smart_propeller;
 mod steering_wheel;
@@ -73,6 +74,7 @@ impl Hooks for Mod {
         spring::register(r);
         rockcutting_wheel::register(r);
         borehead_bearing::register(r);
+        merging_glue::register(r);
         nameplate::register(r);
     }
 
@@ -94,6 +96,7 @@ impl Hooks for Mod {
         handle::client_tick(host);
         spring::client_tick(host);
         borehead_bearing::client_tick();
+        merging_glue::client_tick(host);
         nameplate::client_tick(host);
     }
 
@@ -117,6 +120,7 @@ impl Hooks for Mod {
     fn submit_custom_geometry(&self, _: &dyn mod_api::ClientHost, e: &mut mod_api::SubmitCustomGeometryEvent<'_>) {
         lasers::render(e);
         spring::render(e, e.view.partial_tick);
+        merging_glue::render(e, e.view.partial_tick);
     }
 
     fn edit_creative_mode_tab_contents(&self, host: &dyn mod_api::Host, e: &mut mod_api::EditCreativeModeTabContentsEvent<'_>) {
@@ -171,7 +175,13 @@ impl Hooks for Mod {
         e.listened = true;
     }
 
+    fn entity_tick_pre(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickPreEvent<'_>) -> mod_api::Flow {
+        spring::before_item(&*host, e.kind, e.entity);
+        mod_api::Flow::Continue
+    }
+
     fn entity_tick_post(&self, host: &mut dyn mod_api::ServerHost, e: &mut mod_api::EntityTickPostEvent<'_>) {
+        spring::after_item(host, e.kind, e.entity);
         blend::mob_tick(host, e.entity);
     }
 
@@ -250,6 +260,7 @@ impl Hooks for Mod {
         magnet::unload(e.dimension);
         spring::unload(e.dimension);
         borehead_bearing::unload(e.dimension);
+        merging_glue::unload(e.dimension);
         nameplate::unload(e.dimension);
         handle::unload(e.dimension);
         portable_engine::unload(e.dimension);

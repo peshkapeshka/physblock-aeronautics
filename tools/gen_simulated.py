@@ -8,7 +8,7 @@ spec.loader.exec_module(base)
 ID, put, own, recipe, turned = base.ID, base.put, base.own, base.recipe, base.turned
 sim = pathlib.Path(sys.argv[1]) / "simulated/common/src/generated/resources"
 # Достижения перенесённых блоков; корень зовётся иначе: `root` занят Aeronautics.
-ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "i_declare_thee", "what_goes_down", "must_come_up")
+ADVANCEMENTS = ("root", "applied_kinematics", "no_pressure", "can_we_get_much_higher", "big_beam", "nearsighted", "my_eye", "thataway", "far_from_home", "you_spin_me_right_round", "unpowered_steering", "rewind_time", "opposite_attract", "get_a_grip", "got_a_grip", "steamless_engine", "that_should_do_for_now", "i_declare_thee", "what_goes_down", "must_come_up", "convoluted_circumvolutions", "the_definition_of_up", "speed_is_key")
 FACES = ("down", "up", "north", "south", "west", "east")
 
 def block(name, value, item, craft=True):
@@ -218,6 +218,12 @@ block("spring", {
     "shapes": {"properties": ["facing", "size"], "values": {
         f"{f},{size}": [turned((k, 0, k, 16 - k, 4, 16 - k), f)] for f in FACES for size, k in (("small", 5), ("medium", 4), ("large", 3))}},
 }, "simulated:item/spring")
+
+block("merging_glue", {
+    "template": "minecraft:slime_block", "properties": {"occludes": False, "sounds": "minecraft:slime_block", "friction": 0.8, "hardness": 0.0},
+    "state_properties": {"facing": AIM}, "shapes": {"properties": ["facing"], "values": {f: [turned((0, 0, 0, 16, 1, 16), f)] for f in FACES}},
+    "collision_shapes": {"properties": ["facing"], "values": {f: [] for f in FACES}},
+}, "simulated:block/merging_glue/block", craft=False)
 
 PLATES = [f"{c}_nameplate" for c in base.COLORS]
 for name in PLATES:
