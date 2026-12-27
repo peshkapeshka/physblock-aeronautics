@@ -119,6 +119,10 @@ impl Hooks for Mod {
         magnet::particles(e);
     }
 
+    fn modify_default_components(&self, _: &dyn mod_api::DataLoadContext, e: &mut mod_api::ModifyDefaultComponentsEvent<'_>) {
+        blend::name(e.item, e.components);
+    }
+
     fn client_tick_post(&self, host: &mut dyn mod_api::ClientHost, _: &mut mod_api::ClientTickPostEvent) {
         gas_fx::client_tick(host);
         propeller_bearing::client_tick(host);

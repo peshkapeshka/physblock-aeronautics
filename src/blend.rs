@@ -162,7 +162,14 @@ pub fn breathe(host: &dyn Host, e: &mut mod_api::LivingBreatheEvent) {
     }
 }
 
-// ───────────────────────── звук ведра ─────────────────────────
+// ───────────────────────── ведро ─────────────────────────
+
+/// Ведро заводит сама игра по жидкости, и имя у него по моду аддона; перевод есть только у имени оригинала.
+pub fn name(item: &str, components: &mut mod_api::serde_json::Map<String, mod_api::serde_json::Value>) {
+    if item == "physblock_aeronautics:levitite_blend_bucket" {
+        components.insert("minecraft:item_name".into(), mod_api::serde_json::json!({"translate": "item.aeronautics.levitite_blend_bucket"}));
+    }
+}
 
 static BUCKET: Mutex<Option<(&'static str, Instant)>> = Mutex::new(None);
 
@@ -210,5 +217,14 @@ mod tests {
     #[test]
     fn crouching_sinks() {
         assert!((thick([0.0; 3], 1.8, 0.08, false, true)[1] + 0.02).abs() < 1e-12);
+    }
+
+    #[test]
+    fn only_the_bucket_is_renamed() {
+        let mut c = mod_api::serde_json::Map::new();
+        name("minecraft:bucket", &mut c);
+        assert!(c.is_empty());
+        name("physblock_aeronautics:levitite_blend_bucket", &mut c);
+        assert_eq!(c["minecraft:item_name"]["translate"], "item.aeronautics.levitite_blend_bucket");
     }
 }
