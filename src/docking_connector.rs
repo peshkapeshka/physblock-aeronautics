@@ -3,7 +3,7 @@
 //! `DockingConnectorBlock(Entity)`, `DockingConnectorPair`, `PairedDockingConnectorBlock`,
 //! `DockingConnectorRenderer` Create Simulated (MIT), `THIRD_PARTY_NOTICES.md`.
 
-use crate::anchor::{Anchor, Q, V, add, arc, cross, dot, from_arc, inverse, length, product, times, turned};
+use crate::anchor::{Q, V, add, arc, cross, dot, from_arc, inverse, length, product, times, turned};
 use crate::gas_fx::rand;
 use crate::link_receivers::normal;
 use mod_api::{
@@ -70,7 +70,6 @@ struct Dock {
     closest: f64,
     /// Доля пути к сцепке, уже пройденная суставом.
     path: f64,
-    anchor: Anchor,
     /// Торец головки в мире: туда звучит.
     tip: V,
     seen: u64,
@@ -87,7 +86,7 @@ impl Dock {
             None if extension >= 1.0 => Phase::Extended,
             None => Phase::Off,
         };
-        Dock { facing, powered: false, extension, feet, phase, other, closest: f64::MAX, path: 0.0, anchor: Anchor::default(), tip: [0.0; 3], seen: 0, signal: 0, name: String::new() }
+        Dock { facing, powered: false, extension, feet, phase, other, closest: f64::MAX, path: 0.0, tip: [0.0; 3], seen: 0, signal: 0, name: String::new() }
     }
 
     fn extended(&self) -> bool {
@@ -95,7 +94,7 @@ impl Dock {
     }
 
     fn release(&mut self) {
-        (self.other, self.closest, self.path, self.anchor) = (None, f64::MAX, 0.0, Anchor::default());
+        (self.other, self.closest, self.path) = (None, f64::MAX, 0.0);
         self.name.clear();
         self.phase = if self.extended() { Phase::Extended } else { Phase::Off };
     }
@@ -442,10 +441,10 @@ fn pair(b: &mut Bodies<'_>, one: &mut Placed, two: &mut Placed, linked: bool, ev
             b.draw_together(child, parent, end(two), end(one), m.turn, part);
         }
         (None, Some(body)) => {
-            one.dock.anchor.hold(b, body, end(two), one.tip, m.turn, part);
+            b.moor(body, end(two), one.tip, m.turn, part);
         }
         (Some(body), None) => {
-            one.dock.anchor.hold(b, body, end(one), two.tip, inverse(m.turn), part);
+            b.moor(body, end(one), two.tip, inverse(m.turn), part);
         }
         (None, None) => {}
     }

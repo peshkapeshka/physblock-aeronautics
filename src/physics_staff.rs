@@ -4,7 +4,7 @@
 //! Перенесено из Simulated (MIT): `content/physics_staff/{PhysicsStaffServerHandler,
 //! PhysicsStaffItem,PhysicsStaffAction}`, `config/server/physics/SimPhysics`.
 
-use crate::anchor::{self, Anchor, Q, V};
+use crate::anchor::{self, Q, V};
 use crate::linked_typewriter::lock;
 use mod_api::{Hand, Host, ItemStack, LivingRef, PayloadCodec, PayloadId, PlayerRef, Registrar, ServerHost, ToClient, ToServer};
 use physblock::api::bodies::{self, Bodies, TICK};
@@ -76,7 +76,6 @@ struct Held {
     center: V,
     to: V,
     turn: Q,
-    anchor: Anchor,
 }
 
 #[derive(Clone, Debug)]
@@ -353,7 +352,7 @@ fn parse(text: &str) -> HashMap<String, World> {
         let (Some(cell), Some(center), Some(to), Some(turn)) = (point(&numbers[..3]), point(&numbers[3..6]), point(&numbers[6..9]), rotation(&numbers[9..])) else { continue };
         let w = out.entry(dim.to_owned()).or_default();
         w.changed = true;
-        w.locks.push(Held { cell: cell.map(|v| v as i32), center, to, turn, anchor: Anchor::default() });
+        w.locks.push(Held { cell: cell.map(|v| v as i32), center, to, turn });
     }
     out
 }
@@ -481,7 +480,7 @@ fn receive(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World, player: Pla
         let Some((_, pin)) = b.nearest(cell(at)) else { return false };
         let (Some(to), Some(turn)) = (b.center_of_mass(body), b.rotation(body)) else { return false };
         let Some(center) = b.to_plot(body, to) else { return false };
-        w.locks.push(Held { cell: pin, center, to, turn, anchor: Anchor::default() });
+        w.locks.push(Held { cell: pin, center, to, turn });
     }
     flashes.push(Ray { who: halves(who), at: at.to_vec(), flash: true });
     true
@@ -512,7 +511,7 @@ fn hold(host: &dyn ServerHost, b: &mut Bodies<'_>, w: &mut World) -> bool {
                 l.cell = near;
                 moved = true;
             }
-            l.anchor.hold(b, body, l.center, l.to, l.turn, 1.0);
+            b.moor(body, l.center, l.to, l.turn, 1.0);
             true
         }
         // Участок ещё не загружен — ждать; загружен, а блока нет — постройки больше нет.
@@ -651,7 +650,7 @@ mod tests {
     }
 
     fn sample(cell: Pos) -> Held {
-        Held { cell, center: cell.map(|v| f64::from(v) + 0.25), to: [1.5, 80.0, -3.25], turn: [0.0, 1.0, 0.0, 0.0], anchor: Anchor::default() }
+        Held { cell, center: cell.map(|v| f64::from(v) + 0.25), to: [1.5, 80.0, -3.25], turn: [0.0, 1.0, 0.0, 0.0] }
     }
 
     #[test]
