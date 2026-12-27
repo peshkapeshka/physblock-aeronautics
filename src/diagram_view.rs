@@ -366,6 +366,7 @@ pub fn glow(level: u8) -> [f32; 3] {
     out
 }
 
+#[derive(Clone)]
 pub struct Frame {
     pub w: usize,
     pub h: usize,
@@ -440,6 +441,85 @@ pub fn draw(view: &View, w: usize, h: usize, cells: &[Cell]) -> Frame {
         }
     }
     out
+}
+
+/// Кусок картинки игры.
+#[derive(Debug, PartialEq)]
+pub struct Picture {
+    pub w: usize,
+    pub h: usize,
+    pub rgba: Vec<u8>,
+}
+
+/// Четырёхугольник существа: углы, точки картинки в её пикселях, цвет и нужен ли ему свет.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Quad {
+    pub at: [V; 4],
+    pub uv: [[f32; 2]; 4],
+    pub picture: Rc<Picture>,
+    pub tint: [f32; 3],
+    pub lit: bool,
+}
+
+/// Два рассеянных источника `Lighting.setupNetherLevel` на грани с нормалью `n`.
+fn nether(n: V) -> f32 {
+    let long = 1.53_f64.sqrt();
+    let l = dot(n, [0.2 / long, 1.0 / long, -0.7 / long]);
+    // Второй светит ровно навстречу первому.
+    (l.abs() * 0.6 + 0.4).min(1.0) as f32
+}
+
+/// Дорисовать существ при свете блоков `light` поверх постройки, с её глубиной.
+pub fn figures(out: &mut Frame, view: &View, quads: &[Quad], light: u8) {
+    let size = [out.w as f64, out.h as f64];
+    let (camera, back) = (view.camera(), view.axes()[2]);
+    let far = 2.0 * view.distance;
+    // Карта света существ не приглушена, в отличие от блоков.
+    let glow = glow(light).map(|v| v / 0.65);
+    for q in quads {
+        let (a, b) = (add(q.at[1], q.at[0], -1.0), add(q.at[2], q.at[0], -1.0));
+        let n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        let long = dot(n, n).sqrt();
+        if long < 1.0e-12 {
+            continue;
+        }
+        let shade = if q.lit { nether(n.map(|v| v / long)) } else { 1.0 };
+        let p = q.at.map(|p| view.to_screen(p, size));
+        let depth = q.at.map(|p| (dot(add(camera, p, -1.0), back) - NEAR) / (far - NEAR));
+        for t in [[0, 1, 2], [0, 2, 3]] {
+            let [p0, p1, p2] = t.map(|i| p[i]);
+            let area = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
+            if area.abs() < 1.0e-9 {
+                continue;
+            }
+            let span = |k: usize, most: usize| {
+                let (lo, hi) = (p0[k].min(p1[k]).min(p2[k]), p0[k].max(p1[k]).max(p2[k]));
+                let edge = |x: f64| (x - 0.5).ceil().clamp(0.0, most as f64) as usize;
+                edge(lo)..edge(hi)
+            };
+            for y in span(1, out.h) {
+                for x in span(0, out.w) {
+                    let c = [x as f64 + 0.5, y as f64 + 0.5];
+                    let side = |a: [f64; 2], b: [f64; 2]| ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / area;
+                    let share = [side(p1, p2), side(p2, p0), side(p0, p1)];
+                    if share.iter().any(|v| *v < 0.0) {
+                        continue;
+                    }
+                    let mix = |v: [f64; 3]| dot(share, v);
+                    let d = mix(t.map(|i| depth[i])) as f32;
+                    let i = y * out.w + x;
+                    if !(0.0..1.0).contains(&d) || d > out.depth[i] + 1.0e-6 {
+                        continue;
+                    }
+                    let texel = |k: usize, most: usize| (mix(t.map(|i| f64::from(q.uv[i][k]))).floor().max(0.0) as usize).min(most.saturating_sub(1));
+                    let at = (texel(1, q.picture.h) * q.picture.w + texel(0, q.picture.w)) * 4;
+                    let Some(c) = q.picture.rgba.get(at..at + 4).filter(|c| c[3] >= 26) else { continue };
+                    out.depth[i] = d;
+                    out.color[i] = [0, 1, 2].map(|j| f32::from(c[j]) / 255.0 * q.tint[j] * shade * glow[j]);
+                }
+            }
+        }
+    }
 }
 
 // ───────────────────────── чернила ─────────────────────────
@@ -718,6 +798,24 @@ mod tests {
     fn test_ink() -> Ink {
         let (dither, edge) = bayer();
         Ink { palette: (0..8).map(|i| [i * 30, i * 30, i * 30]).collect(), dither, edge, line: [255, 0, 0], shadow: [0, 0, 255], fade: 1.0 }
+    }
+
+    #[test]
+    fn figure_hides_behind_blocks_and_shows_in_front() {
+        let red = Rc::new(Picture { w: 1, h: 1, rgba: vec![255, 0, 0, 255] });
+        let quad = |z: f64| Quad { at: [[-0.5, -0.5, z], [1.5, -0.5, z], [1.5, 1.5, z], [-0.5, 1.5, z]], uv: [[0.0; 2]; 4], picture: red.clone(), tint: [1.0; 3], lit: false };
+        let view = whole(0, 0, [0; 3], [0; 3]);
+        let base = draw(&view, 32, 24, &[Cell { at: [0; 3], light: 15, faces: face(&plain(255)) }]);
+        let seen = |z: f64| {
+            let mut f = base.clone();
+            figures(&mut f, &view, &[quad(z)], 15);
+            let red = |c: &[f32; 3]| c[0] > 0.0 && c[1] == 0.0;
+            (red(&f.color[12 * 32 + 16]), f.color.iter().filter(|c| red(c)).count())
+        };
+        let (front, whole_quad) = seen(1.5);
+        let (behind, rest) = seen(-0.5);
+        assert!(front && !behind);
+        assert_eq!((whole_quad, rest), (144, 108));
     }
 
     #[test]

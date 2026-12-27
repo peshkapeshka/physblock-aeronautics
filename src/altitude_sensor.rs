@@ -468,9 +468,10 @@ pub fn button(host: &dyn ClientHost, mouse: [f32; 2], released: bool) -> bool {
     if host.mod_screen() != Some(MOD) {
         return false;
     }
-    if let Some(w) = &mut *lock(&WINDOW) {
-        w.held = [0, 1].map(|i| !released && over(w, i, mouse));
-    }
+    // Окна мода открываются под одним именем: чужие щелчки — не наши.
+    let mut window = lock(&WINDOW);
+    let Some(w) = &mut *window else { return false };
+    w.held = [0, 1].map(|i| !released && over(w, i, mouse));
     true
 }
 
@@ -507,19 +508,17 @@ pub fn key(host: &dyn ClientHost, key: &str) -> bool {
     if host.mod_screen() != Some(MOD) || key == "key.keyboard.escape" {
         return false;
     }
+    let mut window = lock(&WINDOW);
+    let Some(w) = &mut *window else { return false };
     let inventory = inventory_key(host, key);
-    if inventory && let Some(w) = &mut *lock(&WINDOW) {
-        w.close = true;
-    }
+    w.close |= inventory;
     inventory
 }
 
 /// Клавиша ли это инвентаря.
 pub fn inventory_key(host: &dyn ClientHost, key: &str) -> bool {
-    // Игра отдаёт только подпись клавиши; на нелатинской раскладке остаётся обычная E.
-    let label = host.mapping("key.inventory").ok().flatten().map(|m| m.label.plain()).unwrap_or_default();
-    let name = key.strip_prefix("key.keyboard.").unwrap_or(key);
-    if label.is_ascii() { name.eq_ignore_ascii_case(&label) } else { name == "e" }
+    // `mapping` на неё не отвечает: берём из общего списка.
+    host.all_keybinds().iter().any(|k| k.owner.is_empty() && k.id == "key.inventory" && k.key == key)
 }
 
 pub fn unload(dim: &str) {

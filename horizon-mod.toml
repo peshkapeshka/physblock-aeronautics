@@ -37,3 +37,14 @@ bindings = [
     { name = "game", ty = "&Game<'_>", value = "&*self" },
     { name = "stack", ty = "&ItemStack", value = "stack" },
 ]
+
+# Схема: модель существа, стоящего на постройке, — когда о нём спросило окно схемы.
+[[native.mixin]]
+id = "diagram_crew"
+target = "horizon_client::game::native_block_sprites::Game::player_skin"
+kind = "HEAD"
+helper = "src/mixins/diagram_crew.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+    { name = "entity", ty = "EntityRef", value = "entity" },
+]

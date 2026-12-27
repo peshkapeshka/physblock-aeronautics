@@ -11,6 +11,7 @@ mod cannon;
 mod counters;
 mod crystal;
 mod diagram;
+pub mod diagram_crew;
 mod diagram_ui;
 mod diagram_view;
 mod dig;
@@ -34,6 +35,7 @@ mod spring;
 mod merging_glue;
 mod music;
 mod nameplate;
+mod names;
 mod smart_propeller;
 mod staff_client;
 mod steering_wheel;
@@ -143,6 +145,7 @@ impl Hooks for Mod {
         merging_glue::client_tick(host);
         nameplate::client_tick(host);
         diagram_ui::client_tick(host);
+        names::client_tick(host);
     }
 
     fn block_animate_tick(&self, host: &mut dyn mod_api::ClientHost, e: &mut mod_api::BlockAnimateTickEvent<'_>) {

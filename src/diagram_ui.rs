@@ -3,14 +3,15 @@
 //! Create Simulated (MIT), `THIRD_PARTY_NOTICES.md`.
 
 use crate::anchor::V;
+use crate::diagram_crew as crew;
 use crate::diagram::{Ask, Config, Data, News, TO_SERVER};
-use crate::diagram_view::{self as view, Arrow, Bundle, Cell, Doodle, Doodles, Face, Ink, Texture, View};
+use crate::diagram_view::{self as view, Arrow, Bundle, Cell, Doodle, Doodles, Face, Ink, Quad, Texture, View};
 use crate::forces::{self, Group};
 use crate::link_receivers::normal;
 use mod_api::client::hud_layout::{Blend, PoseOp};
 use mod_api::{BlockState, ClientHost, Direction, DrawContext, GuiDraw, Identifier, LightLayer, PackType, SoundPlay, SpriteRef};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::{Mutex, MutexGuard};
 
@@ -96,6 +97,7 @@ struct Window {
     dirty: bool,
     wait: u32,
     scan: u32,
+    beat: bool,
     close: bool,
 }
 
@@ -150,6 +152,7 @@ impl Window {
             dirty: false,
             wait: ASK,
             scan: 0,
+            beat: false,
             close: false,
         }
     }
@@ -316,8 +319,11 @@ struct Art {
     inks: Option<[Ink; 2]>,
     sets: Option<Vec<Doodles>>,
     blocks: Vec<(Pos, String)>,
-    /// Что нарисовано: вид и клетки со светом.
-    drawn: [Option<(View, Vec<(Pos, u8)>)>; 2],
+    /// Что нарисовано: вид, клетки со светом и сама постройка без чернил.
+    drawn: [Option<(View, Vec<(Pos, u8)>, view::Frame)>; 2],
+    /// Кто на постройке: свет у ног и грани; `moved` — с прошлого кадра они изменились.
+    crew: Vec<(u8, Vec<Quad>)>,
+    moved: bool,
     changed: bool,
 }
 
@@ -486,16 +492,37 @@ impl Art {
                 (*p, level.brightness(host, LightLayer::Block, front).unwrap_or(0).clamp(0, 15) as u8)
             })
             .collect();
-        if !self.changed && self.drawn[i].as_ref().is_some_and(|(v, l)| *v == view && *l == light) {
+        let same = !self.changed && self.drawn[i].as_ref().is_some_and(|(v, l, _)| *v == view && *l == light);
+        if same && !self.moved {
             return None;
         }
-        let faces = self.learn(host, side);
-        let cells: Vec<Cell> = light.iter().zip(faces).map(|(&(at, light), faces)| Cell { at, light, faces }).collect();
+        if !same {
+            let faces = self.learn(host, side);
+            let cells: Vec<Cell> = light.iter().zip(faces).map(|(&(at, light), faces)| Cell { at, light, faces }).collect();
+            let [w, h] = SIZES[i];
+            self.drawn[i] = Some((view, light, view::draw(&view, w, h, &cells)));
+        }
+        let mut frame = self.drawn[i].as_ref()?.2.clone();
+        for (light, quads) in &self.crew {
+            view::figures(&mut frame, &view, quads, *light);
+        }
         let inks = self.inks.get_or_insert_with(|| inks(host));
-        let [w, h] = SIZES[i];
-        let pixels = view::ink(&view::draw(&view, w, h, &cells), &inks[i]);
-        self.drawn[i] = Some((view, light));
-        Some(pixels)
+        Some(view::ink(&frame, &inks[i]))
+    }
+
+    /// Узнать, кто сейчас на постройке.
+    fn meet(&mut self, host: &dyn ClientHost, bounds: (Pos, Pos)) {
+        let Some(level) = host.client_session().client_level() else { return };
+        let cells: HashSet<Pos> = self.blocks.iter().map(|(p, _)| *p).collect();
+        let crew: Vec<_> = crew::aboard_models(host, level, bounds, |p| cells.contains(&p))
+            .into_iter()
+            .map(|(feet, quads)| {
+                let at = [feet[0], feet[1] + 0.5, feet[2]].map(|v| v.floor() as i32);
+                (level.brightness(host, LightLayer::Block, at).unwrap_or(0).clamp(0, 15) as u8, quads)
+            })
+            .collect();
+        self.moved = crew != self.crew;
+        self.crew = crew;
     }
 }
 
@@ -553,6 +580,7 @@ pub fn client_tick(host: &mut dyn ClientHost) {
             host.mod_screen_close(MOD);
         }
         ART.take();
+        crew::forget();
         for id in PICTURES.iter().filter_map(|p| Identifier::parse(p).ok()) {
             let _ = host.free_dynamic_texture(&id);
         }
@@ -576,6 +604,11 @@ pub fn client_tick(host: &mut dyn ClientHost) {
             art.blocks = now;
             w.bounds = bounds(&art.blocks);
         }
+        // Оригинал перерисовывает схему 12 раз в секунду.
+        w.beat = !w.beat;
+        if w.beat && let Some(bounds) = w.bounds {
+            art.meet(&*host, bounds);
+        }
         for (i, view) in [w.main_view(), w.note_view()].into_iter().enumerate() {
             let Some(rgba) = view.and_then(|v| art.paint(&*host, i, v)) else { continue };
             show(host, i, &rgba);
@@ -585,7 +618,7 @@ pub fn client_tick(host: &mut dyn ClientHost) {
                 art.sets = Some(sets);
             }
         }
-        art.changed = false;
+        (art.changed, art.moved) = (false, false);
     });
     *lock(&WINDOW) = Some(w);
 }
@@ -912,6 +945,17 @@ mod tests {
     fn middle(w: &Window, b: Button) -> [f32; 2] {
         let [x, y, ww, h] = w.rect(b);
         [x + ww / 2.0, y + h / 2.0]
+    }
+
+    /// Окна мода открыты под одним именем: закрытый датчик высоты не должен забирать щелчки у схемы.
+    #[test]
+    fn closed_windows_leave_clicks_to_others() {
+        for f in [include_str!("altitude_sensor.rs"), include_str!("nameplate.rs"), include_str!("link_receivers.rs"), include_str!("typewriter_ui.rs")] {
+            for name in ["pub fn button(", "pub fn key("] {
+                let body = f.split(name).nth(1).unwrap().split("\n}").next().unwrap();
+                assert!(body.contains("else { return false }"), "{name}");
+            }
+        }
     }
 
     #[test]
