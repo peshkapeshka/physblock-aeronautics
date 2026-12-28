@@ -14,8 +14,10 @@ use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
 pub const ACCUMULATOR: &str = "physblock_aeronautics:redstone_accumulator";
 pub const INDUCTOR: &str = "physblock_aeronautics:redstone_inductor";
-const DIAL_OFF: &str = "physblock_aeronautics:block/accumulator_dial_off";
-const DIAL_ON: &str = "physblock_aeronautics:block/accumulator_dial_on";
+/// Погасшая шкала — модель из jar, стоит у угла клетки.
+const DIAL: &str = "simulated:block/redstone_accumulator/diode";
+/// Горящая — своя оболочка вокруг неё.
+const GLOW: &str = "physblock_aeronautics:block/accumulator_glow";
 const COIL: &str = "simulated:block/redstone_inductor/redstone_indicator";
 
 const DELAY: &str = "PbDelay";
@@ -84,7 +86,7 @@ pub fn register(r: &mut dyn Registrar) {
         // Лёгкие, как повторитель (`sable:diode`).
         crate::materials::set(id, crate::materials::Material::weight(0.25).volume(0.25));
     }
-    for m in [DIAL_OFF, DIAL_ON, COIL] {
+    for m in [DIAL, GLOW, COIL] {
         draw::load_model(m);
     }
     // Накопитель переключается от клика любым предметом, индуктор — любым, кроме ключа.
@@ -362,11 +364,14 @@ impl BlockEntityPart for Part {
         };
         d.rotate_about([0.0, 1.0, 0.0], turn, [0.5; 3]);
         if state.id() == ACCUMULATOR {
-            draw::model(d, DIAL_OFF);
+            d.push();
+            d.translate([0.5, 0.0, 0.5]);
+            draw::model(d, DIAL);
+            d.pop();
             // Степень выравнивает яркость на глаз, как в оригинале.
             let shine = (level.powf(1.5) * 255.0) as u32;
             if shine > 0 {
-                draw::flat(d, DIAL_ON, shine << 24 | 0xFF_FFFF);
+                draw::flat(d, GLOW, shine << 24 | 0xFF_FFFF);
             }
         } else {
             d.translate([0.5, 0.0, 0.5]);

@@ -5,6 +5,10 @@ Simulated и Offroad, которых нет в самом physblock. Неофи�
 `THIRD_PARTY_NOTICES.md`. Модели, текстуры и звуки не хранятся здесь: они берутся из официальных jar, которые
 подключает physblock. Копировать их в репозиторий нельзя.
 
+Авторы оригинала: The Simulated Team / The Creators of Aeronautics
+([Simulated-Project](https://github.com/Creators-of-Aeronautics/Simulated-Project)) и The Create Team / The Creators of
+Create ([Create](https://github.com/Creators-of-Create/Create)). К этому порту они отношения не имеют.
+
 ## Что нужно
 
 * physblock **0.1.4 из ветки `main`** (номер версии не менялся, готовый пакет 0.1.4 не подойдёт: аддону нужны новые

@@ -42,25 +42,26 @@ put(f"data/{ID}/horizon/block/{NAME}.json", {
 })
 
 def model(n, r, u):
-    """Плита на полу: верх рисунка к югу, право к западу. Лист — левая половина текстуры, доски — правая."""
-    left, right, top, low = 8 * r / n, 8 * (r + 1) / n, 16 * (n - 1 - u) / n, 16 * (n - u) / n
-    x = n - 1 - r
-    back = {"uv": [16 - left, top, 16 - left - 8 / n, low]} if n == 3 else {
-        "uv": [16 - 8 * (u + 1) / n, 16 * (n - 1 - x) / n, 16 - 8 * u / n, 16 * (n - x) / n], "rotation": 90}
-    faces = {"up": {"uv": [left, top, right, low], "rotation": 180}, "down": back | {"cullface": "down"}}
-    if u == n - 1:
-        faces["south"] = {"uv": [left, 0, right, 1 / n], "rotation": 180}
-    if u == 0:
-        faces["north"] = {"uv": [left, 16 - 1 / n, right, 16]}
-    if r == n - 1:
-        faces["west"] = {"uv": [8 - 0.5 / n, top, 8, low], "rotation": 90}
-    if r == 0:
-        faces["east"] = {"uv": [0, top, 0.5 / n, low], "rotation": 270}
-    for f in faces.values():
-        f["uv"] = [round(v, 4) for v in f["uv"]]
-        f["texture"] = "#0"
-    texture = f"simulated:entity/diagram_{LOOK[n]}"
-    return {"textures": {"0": texture, "particle": texture}, "elements": [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": faces}]}
+    """Клетка схемы на полу: два слоя бумаги по полпикселя, рисунок сверху и чистая сетка снизу. Верх
+    рисунка к югу, право к западу. В текстуре рисунок слева, сетка справа, у листа светлый верх и тёмный низ."""
+    cell, rows = 8 / n, (16 * (n - 1 - u) / n, 16 * (n - u) / n)
+    rims = {"south": u == n - 1, "east": r == 0, "north": u == 0, "west": r == n - 1}
+    def layer(low, face, column, extra):
+        left, right = column, column + cell
+        # Торцы только по краю схемы: сверху и слева светлая кромка листа, снизу и справа тёмная.
+        edge = {side: (0, 0.5 / n) if side in ("south", "east") else (16 - 0.5 / n, 16) for side, on in rims.items() if on}
+        faces = {face: {"uv": (left, rows[0], right, rows[1])} | extra}
+        faces |= {side: {"uv": (left, top, right, bottom)} for side, (top, bottom) in edge.items()}
+        for f in faces.values():
+            f |= {"uv": [round(v, 4) for v in f["uv"]], "texture": "#sheet"}
+        return {"from": [0, low, 0], "to": [16, low + 0.5, 16], "faces": faces}
+    return {
+        "textures": {"sheet": f"simulated:entity/diagram_{LOOK[n]}", "particle": "#sheet"},
+        "elements": [
+            layer(0, "down", 8 + cell * (n - 1 - r), {"cullface": "down"}),
+            layer(0.5, "up", cell * r, {"rotation": 180}),
+        ],
+    }
 
 for part, at in PARTS.items():
     put(f"assets/{ID}/models/block/{NAME}/{part}.json", model(*at))

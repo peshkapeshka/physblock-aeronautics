@@ -1,5 +1,7 @@
 # Чужой код в этом моде
 
+## Create Aeronautics, Simulated, Offroad
+
 Перенесён код Create Aeronautics, Create Simulated и Create Offroad
 (https://github.com/Creators-of-Aeronautics/Simulated-Project). Их модели, текстуры, звуки и переводы
 (All Rights Reserved) сюда не входят.
@@ -9,7 +11,7 @@
 * `src/hot_air.rs` — `HotAirBurnerBlock(Entity)`, `HotAirBurnerValueBehaviour`, `SteamVentBlock(Entity)`,
   `BlockEntityLiftingGasProvider`, `BalloonMap`, `GustEntity`.
 * `src/gas_fx.rs` — клиентская часть горелки и клапана, `HotAirBurnerRenderer`, `SteamVentRenderer`,
-  `GasEmitterRenderHandler`, `BalloonBurnerSoundInstance`, `HotAirEmberParticle` (движение), `GustEntity`. Шейдер пламени не перенесён: он в закрытых `assets/`.
+  `GasEmitterRenderHandler`, `BalloonBurnerSoundInstance`, `HotAirEmberParticle` (движение), `GustEntity`, `LerpedFloat` Catnip. Шейдер пламени не перенесён: он в закрытых `assets/`.
 * `src/smart_propeller.rs` — поведение `SmartPropellerBlock(Entity)`, `BasePropellerBlockEntity`.
 * `src/cannon.rs` — `MountedPotatoCannonBlock(Entity)`, `MountedPotatoCannonInventory`, `MountedPotatoCannonRenderer`.
 * `src/crystal.rs`, `src/levitite.rs` — `LevititeCrystallizerManager`, `LevititeBlendTicker`, `LevititeBlendHelper`, `Levitite(Soul)CrystalPropagationContext`, `LevititeCatalystCrystallizationPacket`, `Levitating`, `AeroSpriteShift`.
@@ -57,6 +59,63 @@
 MIT License
 
 Copyright (c) The Simulated Team / The Creators of Aeronautics
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Create
+
+Код, перенесённый из Create (https://github.com/Creators-of-Create/Create): `RedstoneLinkNetworkHandler`
+(`src/transmit.rs`), `BacktankUtil`, `ShootableGadgetItemMethods`, `ShootableGadgetRenderHandler`
+(`src/plunger.rs`, `src/plunger_client.rs`), `ItemDescription`, `KineticStats`, `TooltipHelper` (`src/tips.rs`). Блоки
+Aeronautics, Simulated и Offroad тоже построены на классах Create. Модели, текстуры, звуки и переводы Create
+(All Rights Reserved) сюда не входят, игра берёт их из jar.
+
+MIT License
+
+Copyright (c) The Create Team / The Creators of Create
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Ponder / Catnip
+
+`LerpedFloat` (`src/gas_fx.rs`) и устройство обучающих сцен (`tools/gen_ponder.py`) — по образцу
+https://github.com/Creators-of-Create/Ponder.
+
+MIT License
+
+Copyright (c) 2022 The Create Team
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

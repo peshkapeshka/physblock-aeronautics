@@ -104,12 +104,22 @@ block("redstone_inductor", {
     "state_properties": {"facing": turn, "inverted": SWITCH, "powered": SWITCH},
     "shapes": {"properties": ["facing"], "values": {f: [around(b, n) for b in ((0, 0, 0, 16, 2, 16), (4, 2, 5, 12, 6, 11))] for f, n in quarter.items()}},
 }, "simulated:block/redstone_inductor/item")
-# Шкала накопителя: погасшая и горящая половины одной текстуры, вторая ложится поверх первой.
-for name, u in (("off", 4), ("on", 12)):
-    side, top = {"uv": [u, 11, u + 4, 15], "texture": "#dial"}, {"uv": [u, 4, u + 4, 12], "texture": "#dial"}
-    put(f"assets/{ID}/models/block/accumulator_dial_{name}.json", {
-        "textures": {"dial": "simulated:block/redstone_accumulator/diode", "particle": "simulated:block/redstone_accumulator/diode"},
-        "elements": [{"from": [4, 3, 4], "to": [12, 7, 12], "faces": {f: side for f in ("north", "south", "west", "east")} | {"up": top}}]})
+# Горящая шкала накопителя. Погасшую рисует модель из jar, а эта — тонкая оболочка вокруг неё: пять отдельных
+# граней чуть снаружи, чтобы они не спорили с погасшими. Горит правая половина той же текстуры.
+GLOW, LOW, HIGH = 0.01, 3, 7
+def lit(low, high, face, u, v):
+    return {"from": low, "to": high, "faces": {face: {"uv": [12 + u[0], v[0], 12 + u[1], v[1]], "texture": "#light"}}}
+near, wide = 4 - GLOW, 12 + GLOW
+skirt = ((0, 4), (11, 15))
+put(f"assets/{ID}/models/block/accumulator_glow.json", {
+    "textures": {"light": "simulated:block/redstone_accumulator/diode", "particle": "#light"},
+    "elements": [
+        lit([near, HIGH + GLOW, near], [wide, HIGH + GLOW, wide], "up", (0, 4), (4, 12)),
+        lit([near, LOW, near], [wide, HIGH + GLOW, near], "north", *skirt),
+        lit([near, LOW, wide], [wide, HIGH + GLOW, wide], "south", *skirt),
+        lit([near, LOW, near], [near, HIGH + GLOW, wide], "west", *skirt),
+        lit([wide, LOW, near], [wide, HIGH + GLOW, wide], "east", *skirt),
+    ]})
 
 block("directional_gearshift", {
     "template": "minecraft:stone", "properties": {"hardness": 1.5, "explosion_resistance": 6.0, "sounds": "minecraft:stone", "occludes": False, "requires_tool": True},
@@ -179,8 +189,6 @@ for name in ("directional_linked_receiver", "modulating_linked_receiver"):
 block("redstone_magnet", {
     "template": "minecraft:stone", "properties": {"occludes": False, "sounds": "minecraft:netherite_block"}, "state_properties": {"facing": AIM, "powered": SWITCH},
 }, "simulated:item/redstone_magnet")
-for kind in ("", "_negative"):
-    put(f"assets/{ID}/particles/magnet_field{kind}.json", {"textures": [f"simulated:magnet{i}" for i in range(1, 6)]})
 HANDLES = [f"{n}_handle" for n in ("iron", "copper", *base.COLORS)]
 for name in HANDLES:
     block(name, {

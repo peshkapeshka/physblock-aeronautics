@@ -10,8 +10,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock};
 
 const ID: &str = "physblock_aeronautics:redstone_magnet";
-/// Частицы поля: к северному полюсу и от него.
-const FIELD: [&str; 2] = ["physblock_aeronautics:magnet_field", "physblock_aeronautics:magnet_field_negative"];
+/// Частица поля, её картинки — из jar.
+const FIELD: &str = "simulated:magnet_field";
 /// `redstoneMagnetStrength` и пределы ускорения пары.
 const STRENGTH: f64 = 1000.0;
 const LINEAR: f64 = 500.0;
@@ -62,14 +62,14 @@ struct World {
 }
 
 static WORLDS: LazyLock<Mutex<HashMap<String, World>>> = LazyLock::new(Default::default);
-static KEYS: OnceLock<[ParticleKey; 2]> = OnceLock::new();
+static KEY: OnceLock<ParticleKey> = OnceLock::new();
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 pub fn register(r: &mut dyn Registrar) {
-    let _ = KEYS.set(FIELD.map(|id| r.particle_key(id)));
+    let _ = KEY.set(r.particle_key(FIELD));
     let kind = r.block_entity_type(ID).blocks(&[ID]).build();
     let _ = r.block_entity_part(&kind, Part);
     bodies::on_tick(tick);
@@ -142,8 +142,11 @@ fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
         }
         m.at = add(m.at, m.step, 1.0);
         m.aim();
-        if let Some(keys) = KEYS.get() {
-            let _ = b.level.send_particles(host, &ParticleOptions::simple(keys[usize::from(m.negative)]), None, m.at, [0.01; 3], 0.0, 1);
+        if let Some(key) = KEY.get() {
+            // Количество 0: разброс уходит частице как скорость. Сама она стоит, а знак x — полюс.
+            let pole = [if m.negative { -1.0 } else { 1.0 }, 0.0, 0.0];
+            let at = m.at.map(|v| v + 0.03 * (rand() - 0.5));
+            let _ = b.level.send_particles(host, &ParticleOptions::simple(*key), None, at, pole, 1.0, 0);
         }
     }
     world.motes.retain(|m| m.left >= 0);
@@ -198,7 +201,8 @@ impl Mote {
     }
 }
 
-struct Spark([f32; 3]);
+/// Красноватая у северного полюса, синеватая у южного.
+struct Spark;
 
 impl mod_api::ParticleProvider for Spark {
     fn tick(&self, p: &mut mod_api::ModParticle) {
@@ -207,13 +211,12 @@ impl mod_api::ParticleProvider for Spark {
             p.size = 0.15 * (rand() as f32 * 0.5 + 0.5);
         }
         p.frame = (p.age.max(0) as u32 * 4) / 8;
-        p.rgba = [self.0[0], self.0[1], self.0[2], 0.4];
+        p.rgba = if p.velocity[0] < 0.0 { [0.7, 0.7, 1.0, 0.4] } else { [1.0, 0.7, 0.7, 0.4] };
     }
 }
 
 pub fn particles(e: &mut mod_api::RegisterParticleProvidersEvent<'_>) {
-    e.providers.register(FIELD[0].into(), Arc::new(Spark([1.0, 0.7, 0.7])));
-    e.providers.register(FIELD[1].into(), Arc::new(Spark([0.7, 0.7, 1.0])));
+    e.providers.register(FIELD.into(), Arc::new(Spark));
 }
 
 struct Part;
@@ -289,6 +292,28 @@ mod tests {
         let (_, t, _) = forces([0.0, 2.0, 0.0], [30.0, 0.0, 0.0], UP);
         // Момент ведёт +x к +y: вокруг +z.
         assert!(t[2] > 0.0, "{t:?}");
+    }
+
+    #[test]
+    fn the_sign_of_x_colours_the_mote() {
+        let tint = |x: f64| {
+            let mut p = mod_api::ModParticle {
+                position: [0.0; 3],
+                previous: [0.0; 3],
+                velocity: [x, 0.1, 0.0],
+                age: 1,
+                lifetime: 10,
+                size: 0.1,
+                rgba: [1.0; 4],
+                frame: 0,
+                removed: false,
+                state: [0.0; 4],
+            };
+            mod_api::ParticleProvider::tick(&Spark, &mut p);
+            p.rgba
+        };
+        assert!(tint(0.03)[0] > tint(0.03)[2], "север красноватый");
+        assert!(tint(-0.03)[0] < tint(-0.03)[2], "юг синеватый");
     }
 
     #[test]
