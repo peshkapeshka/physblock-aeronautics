@@ -424,6 +424,117 @@ mod tests {
         }
     }
 
+    /// Ключ и длина посреди движения: рывок в пределах того, что даёт оригинал мелкими шагами, потом покой.
+    #[test]
+    fn size_and_length_change_on_the_fly() {
+        for (size, density) in [(CUBE, 0.1), (CUBE, 1.0), ([5.0, 1.0, 1.0], 0.25), ([3.0; 3], 4.0)] {
+            // Каждые полсекунды новая толщина, каждые четверть секунды новая длина; последние 15 секунд без смен.
+            let ride = |steps: usize, exact: bool| {
+                let mut a = Block::new(size, density, 1.0, [-3.0 - size[0] / 2.0, 0.3, -0.2], [0.0, 0.2, 0.3]);
+                let (mut jolt, mut rest) = (0.0f64, 0.0f64);
+                for tick in 0..700 {
+                    let (scale, length_now) = if tick < 400 { ([1.0, 8.0, 0.5][tick / 10 % 3], 2.0 + 0.25 * (tick / 5 % 9) as f64) } else { (8.0, 2.0) };
+                    let dt = 0.05 / steps as f64;
+                    for _ in 0..steps {
+                        let ends = [a.end(), Block::wall().end()];
+                        a.hit(if exact { original(&ends, length_now, scale, dt)[0] } else { ends[0].answer(solve(&ends, length_now, scale, dt)[0]) });
+                        a.go(11.0, dt);
+                    }
+                    let speed = length(a.v) + length(a.w);
+                    assert!(speed.is_finite(), "{size:?} {density}: тик {tick}");
+                    if tick < 400 { jolt = jolt.max(speed) } else if tick >= 680 { rest = rest.max(speed) }
+                }
+                (jolt, rest)
+            };
+            let ((jolt, rest), (exact, _)) = (ride(2, false), ride(60, true));
+            assert!(jolt < exact * 1.5 + 2.0, "{size:?} {density}: рывок {jolt} против {exact}");
+            assert!(rest < 0.5, "{size:?} {density}: не успокоилась, {rest}");
+        }
+    }
+
+    /// Концы под прямым углом: постройка доворачивается и встаёт.
+    #[test]
+    fn ends_at_a_right_angle_settle() {
+        for (size, density) in [(CUBE, 0.1), (CUBE, 1.0), ([3.0, 1.0, 3.0], 1.0), ([3.0; 3], 4.0)] {
+            for r in runs(&[(size, density)], [0.0, 0.0, std::f64::consts::FRAC_PI_2]).filter(|r| r.two || r.scale > 1.0) {
+                let (_, top) = fly(r, 20, 2, ours(r));
+                if top > 0.5 {
+                    // Тяжёлая пара качается долго и в оригинале: не хуже него.
+                    let (_, exact) = fly(r, 20, 30, |ends, dt| original(ends, r.length, r.scale, dt));
+                    assert!(top < exact + 0.3, "{r:?}: не успокоилась, {top} против {exact}");
+                }
+            }
+        }
+    }
+
+    /// Платформа на четырёх пружинах по углам держится ровно и гасит толчок в край.
+    #[test]
+    fn platform_on_four_springs_stays_level() {
+        for (scale, density) in [(8.0, 0.2), (8.0, 1.0), (8.0, 4.0), (1.0, 0.2), (1.0, 1.0)] {
+            for rest in [1.0, 3.0] {
+                // Пружины снизу: верх платформы — её ось -x, поэтому она лежит на боку модели.
+                let mut a = Block::new([1.0, 5.0, 5.0], density, -1.0, [0.0, rest + 1.0, 0.0], [0.0, 0.0, std::f64::consts::FRAC_PI_2]);
+                let mut top = 0.0f64;
+                for tick in 0..600 {
+                    if tick == 300 {
+                        a.hit(([1.0, 0.0, 0.0], [0.0, 0.0, 1.0]));
+                    }
+                    for _ in 0..2 {
+                        for (y, z) in [(-2.0f64, -2.0), (-2.0, 2.0), (2.0, -2.0), (2.0, 2.0)] {
+                            let hook = Block { middle: add(a.middle, [0.0, y, z], 1.0), ..a };
+                            let foot = hook.end().middle;
+                            let ground = Block { middle: [-y, 0.0, z], normal: [0.0, 1.0, 0.0], ..Block::wall() };
+                            assert!(tick > 0 || (foot[0] - ground.middle[0]).abs() < 0.1, "пружины стоят отвесно: {foot:?}");
+                            let ends = [hook.end(), ground.end()];
+                            a.hit(ends[0].answer(solve(&ends, rest, scale, STEP)[0]));
+                        }
+                        a.go(11.0, STEP);
+                    }
+                    let speed = length(a.v) + length(a.w);
+                    assert!(speed < 60.0, "x{scale} {density} L{rest}: {speed}");
+                    if tick >= 580 {
+                        top = top.max(speed);
+                    }
+                }
+                let up = a.world([1.0, 0.0, 0.0])[1];
+                assert!(top < 0.35 && up > 0.99, "x{scale} {density} L{rest}: скорость {top}, наклон {up}");
+            }
+        }
+    }
+
+    /// Вагон на рельсах едет только вдоль пути, не поворачивается и берёт силу раз в тик; постройку тянет за собой.
+    #[test]
+    fn wagon_pulls_a_build_smoothly() {
+        for (size, density) in [(CUBE, 0.1), (CUBE, 1.0), ([3.0; 3], 1.0)] {
+            for scale in SIZES {
+                for start in [0.0, 8.0, 20.0] {
+                    let mut car = Block::new([3.0, 1.0, 3.0], 4.0, 1.0, [0.0; 3], [0.0; 3]);
+                    car.v = [start, 0.0, 0.0];
+                    let mut a = Block::new(size, density, -1.0, [5.5 + size[0] / 2.0, 0.0, 0.0], [0.0, 0.2, 0.1]);
+                    let (mut top, mut fastest) = (0.0f64, 0.0f64);
+                    // Тяжёлое на тонкой пружине качается долго.
+                    let ticks = if scale < 1.0 { 1600 } else { 600 };
+                    for tick in 0..ticks {
+                        let rail = End { inverse_inertia: [[0.0; 3]; 3], ..car.end() };
+                        let ends = [rail, a.end()];
+                        let [ka, kz] = solve(&ends, 2.0, scale, 0.05);
+                        car.v[0] += rail.answer(ka).0[0];
+                        a.hit(ends[1].answer(kz));
+                        car.com[0] += car.v[0] * 0.05;
+                        a.go(0.0, STEP);
+                        a.go(0.0, STEP);
+                        let speed = length(sub(a.v, car.v)) + length(a.w);
+                        fastest = fastest.max(speed);
+                        if tick >= ticks - 20 {
+                            top = top.max(speed);
+                        }
+                    }
+                    assert!(fastest < start + 45.0 && top < 0.7, "{size:?} {density} x{scale} v{start}: рывок {fastest}, в конце {top}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn odd_places_give_finite_forces() {
         let one = Block::new(CUBE, 0.001, 1.0, [0.0; 3], [0.0; 3]).end();
