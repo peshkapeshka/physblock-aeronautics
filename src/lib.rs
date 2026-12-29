@@ -32,6 +32,7 @@ mod rockcutting_wheel;
 mod sky;
 mod slowdown;
 mod spring;
+mod spring_force;
 mod merging_glue;
 mod music;
 mod nameplate;

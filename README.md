@@ -12,7 +12,7 @@ Create ([Create](https://github.com/Creators-of-Create/Create)). К этому �
 ## Что нужно
 
 * physblock **0.1.4 из ветки `main`** (номер версии не менялся, готовый пакет 0.1.4 не подойдёт: аддону нужны новые
-  `api::links`, `api::bearings`, `Bodies::inverse_mass` и второй вал в `api::kinetics`).
+  `api::links`, `api::bearings`, `Bodies::each_substep` и второй вал в `api::kinetics`).
 * Horizon SDK в `physblock/.horizon/sdk`: скачивается командой `cargo horizon-mod check` в папке physblock (как её
   поставить — README physblock, «Сборка из исходников»). Коммит Horizon — в
   `horizon-mod.toml`.

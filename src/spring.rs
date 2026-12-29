@@ -6,6 +6,7 @@ use mod_api::*;
 use physblock::api::bodies::{self, Bodies, TICK};
 use physblock::api::contraptions::BlockRules;
 use crate::materials::{self, Material};
+use crate::spring_force::{self, End, Kick};
 use physblock::api::{State, clicks, opposite, replaceable, wrench};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
@@ -101,15 +102,15 @@ pub(crate) fn sub(a: V, b: V) -> V {
     add(a, b, -1.0)
 }
 
-fn dot(a: V, b: V) -> f64 {
+pub(crate) fn dot(a: V, b: V) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-fn cross(a: V, b: V) -> V {
+pub(crate) fn cross(a: V, b: V) -> V {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
-fn unit(a: V) -> V {
+pub(crate) fn unit(a: V) -> V {
     let l = dot(a, a).sqrt();
     if l > 1e-9 { a.map(|v| v / l) } else { a }
 }
@@ -261,12 +262,6 @@ fn adjust(host: &mut dyn ServerHost, b: &Bodies<'_>, player: PlayerRef, pos: Pos
     let _ = player.action_bar(host, say(key, color, vec![Text::literal(format!("{:.2}", got.unwrap_or(s.length)))]));
 }
 
-/// Импульс за тик, устойчивый и для лёгких построек: `soft` — обратная масса или инерция.
-fn eased(force: f64, stiffness: f64, damping: f64, speed: f64, soft: f64) -> f64 {
-    let c = stiffness * TICK + damping;
-    (force - c * speed) * TICK / (1.0 + c * soft * TICK)
-}
-
 fn tick(host: &mut dyn ServerHost, b: &mut Bodies<'_>) {
     let mine: Vec<_> = lock(&INBOX).extract_if(.., |(p, _)| p.level(&*host).is_none_or(|l| l == b.level)).collect();
     for (player, order) in mine {
@@ -314,6 +309,31 @@ fn keep(dim: &str, pos: Pos, s: Spring) {
     }
 }
 
+/// Пара концов на этот тик: клетка и направление каждого, где он стоит (`None` — в мире).
+#[derive(Clone, Copy)]
+struct Pair {
+    ends: [(Option<u64>, Pos, Direction); 2],
+    length: f64,
+    scale: f64,
+}
+
+impl Pair {
+    /// Силы одного шага. `frame` переводит точки и направления, `state` — центр масс, скорости, обратные масса и инерция.
+    fn kicks(&self, seconds: f64, frame: impl Fn(u64, V, V) -> Option<(V, V)>, state: impl Fn(u64) -> Option<(V, V, V, (f64, [V; 3]))>) -> Option<[(V, Kick); 2]> {
+        let end = |(body, pos, facing): (Option<u64>, Pos, Direction)| {
+            let (root, middle, normal) = (root(pos, facing), middle(pos), step(facing).map(f64::from));
+            let Some(k) = body else { return Some(End { at: root, middle, normal, com: root, ..End::default() }) };
+            let ((at, normal), (middle, _)) = (frame(k, root, normal)?, frame(k, middle, normal)?);
+            let (com, velocity, spin, (inverse_mass, inverse_inertia)) = state(k)?;
+            Some(End { at, middle, normal, com, velocity, spin, inverse_mass, inverse_inertia })
+        };
+        let [a, z] = self.ends;
+        let ends = [end(a)?, end(z)?];
+        let [ka, kz] = spring_force::solve(&ends, self.length, self.scale, seconds);
+        Some([(ends[0].at, ka), (ends[1].at, kz)])
+    }
+}
+
 /// `sable$physicsTick`: тянет тот конец, что на постройке; между двумя постройками — главный.
 fn pull(b: &mut Bodies<'_>, pos: Pos, s: &mut Spring, own: &str, other: &str) {
     let (own, other) = (State::new(own), State::new(other));
@@ -328,43 +348,41 @@ fn pull(b: &mut Bodies<'_>, pos: Pos, s: &mut Spring, own: &str, other: &str) {
         Some("small") => 0.5,
         _ => 1.0,
     };
-    let (at, from) = (in_world(b, Some(a), root(pos, fa)), in_world(b, z, root(s.partner, fb)));
-    let goal = in_world(b, z, middle(s.partner));
-    let turned = |body: Option<u64>, d: Direction| {
-        let n = step(d).map(f64::from);
-        body.and_then(|k| b.direction(k, n)).unwrap_or(n)
-    };
-    let (na, nb) = (turned(Some(a), fa), turned(z, fb).map(|v| -v));
+    let (at, goal) = (in_world(b, Some(a), root(pos, fa)), in_world(b, z, middle(s.partner)));
     s.over = if distance(at, goal) > s.length * 4.0 + 2.0 { s.over + 1 } else { 0 };
 
-    let along = [0, 1, 2].map(|i| (na[i] + nb[i]) / 2.0);
-    let wish = [0, 1, 2].map(|i| (goal[i] - at[i]) / 2.0 - along[i] * (s.length - 0.75) / 2.0);
-    let still = |f: &dyn Fn(u64) -> V| z.map_or([0.0; 3], f);
-    let speed = sub(b.velocity(a, at), still(&|k| b.velocity(k, from)));
-    let spin = sub(b.angular_velocity(a), still(&|k| b.angular_velocity(k)));
-    let axis = |i: usize| [0, 1, 2].map(|k| if k == i { 1.0 } else { 0.0 });
-    let push = [0, 1, 2].map(|i| {
-        let soft = b.inverse_mass(a, at, axis(i)) + z.map_or(0.0, |k| b.inverse_mass(k, from, axis(i)));
-        eased(145.0 * scale * wish[i], 145.0 * scale / 2.0, 4.5 * scale, speed[i], soft)
-    });
-    let turn = |dir: V, force: f64, stiffness: f64, damping: f64| {
-        let soft = b.inverse_inertia(a, dir) + z.map_or(0.0, |k| b.inverse_inertia(k, dir));
-        dir.map(|v| v * eased(force, stiffness, damping, dot(spin, dir), soft))
-    };
-    let lean = cross(na, nb);
-    let bend = dot(lean, lean).sqrt();
-    let mut twist = [0.0; 3];
-    if bend > 1e-6 {
-        twist = turn(unit(lean), 20.0 * scale * bend, 20.0 * scale, 0.0);
+    let pair = Pair { ends: [(Some(a), pos, fa), (z, s.partner, fb)], length: s.length, scale };
+    if !b.on_rails(a) && !z.is_some_and(|k| b.on_rails(k)) {
+        b.each_substep(move |s| {
+            let kicks = pair.kicks(
+                s.seconds,
+                |k, p, n| Some((s.to_world(k, p)?, s.direction(k, n)?)),
+                |k| s.center_of_mass(k).map(|com| (com, s.velocity(k, com), s.angular_velocity(k), s.inverse(k))),
+            );
+            for ((body, _, _), (at, (push, twist))) in pair.ends.into_iter().zip(kicks.into_iter().flatten()) {
+                if let Some(k) = body {
+                    s.push(k, push, at);
+                    s.twist(k, twist);
+                }
+            }
+        });
+        return;
     }
-    if dot(along, along) > 1e-9 {
-        twist = add(twist, turn(unit(along), 0.0, 0.0, 2.0 * scale), 1.0);
-    }
-    b.push(a, push, at);
-    b.twist(a, twist);
-    if let Some(k) = z {
-        b.push(k, push.map(|v| -v), from);
-        b.twist(k, twist.map(|v| -v));
+    // Вагон ведёт путь: силы он принимает раз в тик и повернуться от них не может.
+    let kicks = pair.kicks(
+        TICK,
+        |k, p, n| Some((b.to_world(k, p)?, b.direction(k, n)?)),
+        |k| {
+            let (mass, inertia) = b.inverse(k);
+            let inertia = if b.on_rails(k) { Default::default() } else { inertia };
+            b.center_of_mass(k).map(|com| (com, b.velocity(k, com), b.angular_velocity(k), (mass, inertia)))
+        },
+    );
+    for ((body, _, _), (at, (push, twist))) in pair.ends.into_iter().zip(kicks.into_iter().flatten()) {
+        if let Some(k) = body {
+            b.push(k, push, at);
+            b.twist(k, twist);
+        }
     }
 }
 
@@ -859,15 +877,11 @@ mod tests {
     }
 
     #[test]
-    fn eased_spring_settles() {
-        for mass in [0.05, 1.0, 50.0] {
-            let (mut x, mut v) = (1.0, 0.0);
-            for _ in 0..4000 {
-                v += eased(-1160.0 * x, 1160.0, 36.0, v, 1.0 / mass) / mass;
-                x += v * TICK;
-                assert!(x.abs() <= 1.001, "{mass}: {x}");
-            }
-            assert!(x.abs() < 0.01, "{mass}: {x}");
-        }
+    fn spring_survives_save_and_load() {
+        let s = Spring { partner: [-3, 70, 1_000_000], controller: true, length: 8.75, over: 9, alone: 1, grace: 0 };
+        let mut nbt = Compound::default();
+        write(&mut nbt, &s);
+        assert_eq!(read(&nbt), Some(Spring { over: 0, alone: 0, grace: 20, ..s }));
+        assert_eq!(read(&Compound::default()), None);
     }
 }
