@@ -12,6 +12,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
 const ID: &str = "physblock_aeronautics:spring";
+/// На сколько клик меняет длину.
+const STEP: f64 = 0.25;
 const LONGEST: f64 = 9.0;
 /// Секунд сверх предела растяжения до обрыва.
 const SNAP_TIME: f64 = 0.75;
@@ -414,8 +416,7 @@ impl BlockPart for Part {
         if held.item().id(&*host).as_str() != ID {
             return None;
         }
-        let by = if player.entity().is_shift_key_down(&*host).unwrap_or(false) { -0.25 } else { 0.25 };
-        lock(&INBOX).push((player, Order::Adjust(e.click.pos, by)));
+        lock(&INBOX).push((player, Order::Adjust(e.click.pos, STEP)));
         Some(InteractionResult::Success)
     }
 
@@ -654,13 +655,33 @@ fn forget(host: &mut dyn ClientHost) {
     }
 }
 
+/// С Shift и предметом в руке игра не спрашивает блок (`use_item_on`), а сразу зовёт предмет.
+fn shortens(host: &dyn Host, player: EntityRef, pos: Pos) -> bool {
+    player.is_shift_key_down(host) == Some(true) && player.level(host).is_some_and(|l| spring_at(host, l, pos).is_some())
+}
+
 struct SpringItem;
 
 #[horizon_part]
 impl ItemPart for SpringItem {
     fn use_on(&self, host: HostSide, e: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
-        // Ставит пружину сервер по сообщению клиента, как `PlaceSpringPacket`.
-        let HostSide::Client(host) = host else { return Some(InteractionResult::Consume) };
+        let host = match host {
+            HostSide::Client(host) => {
+                let player = host.local_player()?.entity();
+                if shortens(&*host, player, e.pos) {
+                    return Some(InteractionResult::Success);
+                }
+                host
+            }
+            // Ставит пружину сервер по сообщению клиента, как `PlaceSpringPacket`.
+            HostSide::Server(host) => {
+                let player = host.player(e.player)?;
+                if shortens(&*host, player.entity(), e.pos) {
+                    lock(&INBOX).push((player, Order::Adjust(e.pos, -STEP)));
+                }
+                return Some(InteractionResult::Consume);
+            }
+        };
         let face = side_of(e.face)?;
         let first = *lock(&LINK);
         let Some(first) = first else {
