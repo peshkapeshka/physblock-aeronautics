@@ -63,7 +63,7 @@ pub fn register(r: &mut dyn Registrar) {
         above: Some("\u{27F3}"),
         format: "%s°",
         min: 0,
-        max: 90,
+        max: values::Limit::Fixed(90),
         step: 1,
         default: DEFAULT,
         clipboard: "Settings",

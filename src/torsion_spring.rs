@@ -9,7 +9,7 @@ use mod_api::{
     ClientHost, Compound, Direction, Host, NeighbourUpdate, Registrar, ServerHost, Tag,
 };
 use physblock::api::kinetics::{self, KineticBlock, Part as Model, Shape};
-use physblock::api::values::Amount;
+use physblock::api::values::{Amount, Limit};
 use physblock::api::{State, draw, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard};
@@ -61,7 +61,7 @@ pub fn register(r: &mut dyn Registrar) {
         above: None,
         format: "%s°",
         min: 1,
-        max: 360,
+        max: Limit::Fixed(360),
         step: 1,
         default: 90,
         clipboard: "Settings",

@@ -61,7 +61,7 @@ pub fn register(r: &mut dyn Registrar) {
             row: "aeronautics.generic.hot_air",
             format: "aeronautics.unit.meter_cubed",
             min,
-            max,
+            max: values::Limit::Fixed(max),
             step,
             above: None,
             default: max,

@@ -10,7 +10,7 @@ use mod_api::{
 use physblock::api::bodies::{self, Bodies};
 use physblock::api::kinetics::{self, KineticBlock, Shape};
 use crate::materials::{self, Material};
-use physblock::api::values::Amount;
+use physblock::api::values::{Amount, Limit};
 use physblock::api::{State, clicks, draw, goggles, hold, opposite};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
@@ -123,7 +123,7 @@ pub fn register(r: &mut dyn Registrar) {
         above: None,
         format: "%s°",
         min: 1,
-        max: 360,
+        max: Limit::Fixed(360),
         step: 1,
         default: 180,
         clipboard: "Settings",

@@ -59,7 +59,7 @@ pub fn register(r: &mut dyn Registrar) {
         above: Some("simulated.velocity_sensor.selection.away"),
         format: "%s m/s",
         min: 1,
-        max: 50,
+        max: values::Limit::Fixed(50),
         step: 1,
         default: -10,
         clipboard: "Settings",

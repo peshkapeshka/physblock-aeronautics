@@ -10,4 +10,4 @@ timeout 90 bash $P/lava.sh | tee $P/lava.out
 pgrep -f 'instance aeronautics-test' >/dev/null && { echo "Aeronautics Test ОТКРЫТ, не трогаю"; exit 2; }
 mkdir -p $P/old-test && cp -n $T/horizon-native-mods/*.hmod $P/old-test/
 cp $P/p.hmod $T/horizon-native-mods/physblock.hmod; cp $P/a.hmod $T/horizon-native-mods/physblock_aeronautics.hmod
-timeout 540 ~/.local/bin/horizon-launcher native-build --instance aeronautics-test --version nightly-2026-12-31-b7fad5b --trust-native-code > $P/tbuild.log 2>&1; echo "сборка Aeronautics Test: код $?"; tail -2 $P/tbuild.log | cut -c1-200
+timeout 540 ~/.local/bin/horizon-launcher native-build --instance aeronautics-test --version nightly-2027-01-01-0632bb9 --trust-native-code > $P/tbuild.log 2>&1; echo "сборка Aeronautics Test: код $?"; tail -2 $P/tbuild.log | cut -c1-200

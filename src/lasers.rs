@@ -176,7 +176,7 @@ fn range(id: &str, title: &'static str, max: i32) {
         above: None,
         format: "%s",
         min: 1,
-        max,
+        max: values::Limit::Fixed(max),
         step: 1,
         default: max,
         clipboard: "Settings",
