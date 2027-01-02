@@ -86,6 +86,15 @@ struct Source {
     seen: u64,
     /// Газ, приехавший с блоком (сборка тела, загрузка мира).
     brought: [f64; 2],
+    /// Только что появился: шар ищет сразу, не дожидаясь своей очереди.
+    arrived: bool,
+}
+
+/// Пора ли источнику в клетке `x` искать шар. Приехавший с газом (участок высокой постройки
+/// переносится на ходу) ищет сразу: секунда без подъёмной силы роняла бы дирижабль на пять метров.
+fn searches(now: u64, x: i32, s: &mut Source) -> bool {
+    let arrived = std::mem::take(&mut s.arrived) && s.brought.iter().any(|g| *g > 0.0);
+    arrived || (now + x as u64).is_multiple_of(SEARCH)
 }
 
 struct Held {
@@ -258,7 +267,7 @@ fn tick(host: &mut dyn ServerHost, bodies: &mut Bodies<'_>) {
         if let Some(h) = air.balloons.iter_mut().find(|h| h.balloon.graph.contains(start)) {
             h.sources.insert(*p);
             h.balloon.add_gas(std::mem::take(&mut s.brought));
-        } else if (now + p[0] as u64).is_multiple_of(SEARCH)
+        } else if searches(now, p[0], s)
             && let Some(mut balloon) = Balloon::new(&view, start)
         {
             balloon.add_gas(std::mem::take(&mut s.brought));
@@ -366,8 +375,9 @@ fn feed(host: &mut dyn ServerHost, level: LevelRef, e: &mut BlockEntityTickEvent
         Some(s) if !search && s.output > 0.0 => s.cast,
         _ => cast(&View::new(&*host, level), e.pos),
     };
+    let arrived = old.as_ref().is_none_or(|s| s.arrived);
     let brought = old.map_or_else(|| GAS.map(|k| double(&e.entity.nbt, k)), |s| s.brought);
-    air.sources.insert(e.pos, Source { gas, output, fire, cast: at, seen: air.tick, brought });
+    air.sources.insert(e.pos, Source { gas, output, fire, cast: at, seen: air.tick, brought, arrived });
     if !search {
         return;
     }
@@ -658,6 +668,14 @@ mod tests {
         assert_eq!(blocks(30.0, 30.0), [14, 0]);
         assert_eq!(blocks(30.0, 10.0), [4, 0]);
         assert!(display_bar(1.0, 1.0, 0.0).contains("dark_aqua"));
+    }
+
+    #[test]
+    fn source_with_gas_finds_its_balloon_at_once() {
+        let source = |gas: f64| Source { gas: Gas::HotAir, output: 1.0, fire: 0, cast: None, seen: 0, brought: [gas, 0.0], arrived: true };
+        let (mut moved, mut new) = (source(5.0), source(0.0));
+        assert!(searches(3, 0, &mut moved) && !searches(4, 0, &mut moved) && searches(20, 0, &mut moved));
+        assert!(!searches(3, 0, &mut new) && searches(20, 0, &mut new));
     }
 
     #[test]
